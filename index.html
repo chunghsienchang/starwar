@@ -2,14 +2,14 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>星際會戰</title>
 <!-- 內嵌圖示（SVG data URI）：兩軍光束交會；避免瀏覽器自動去要 /favicon.ico 而出現 404 -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060b1c'/%3E%3Ccircle cx='13' cy='13' r='1.8' fill='%23a8c4ff'/%3E%3Ccircle cx='50' cy='9' r='1.4' fill='%23a8c4ff'/%3E%3Ccircle cx='55' cy='27' r='1.2' fill='%23a8c4ff'/%3E%3Ccircle cx='9' cy='33' r='1.2' fill='%23a8c4ff'/%3E%3Cpath d='M6 58L27 35' stroke='%23ff7a55' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M58 58L37 35' stroke='%2355ccff' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='30' r='11' fill='%23ffd27a' opacity='.35'/%3E%3Cpath d='M32 14L35.5 26.5L48 30L35.5 33.5L32 46L28.5 33.5L16 30L28.5 26.5Z' fill='%23fff8e6'/%3E%3C/svg%3E">
 <style>
   html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#cfe3ff;
     font-family:-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;user-select:none;-webkit-user-select:none}
-  #gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:crosshair}
+  #gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:crosshair;touch-action:none}
   #hud,#hud2{position:fixed;inset:0;pointer-events:none;font-size:13px;text-shadow:0 0 4px #000,0 0 2px #000}
   /* 立體模式：#hud 給左眼、#hud2（複製）給右眼，位置與縮放由 hudLayout() 設定 */
   #hud2{display:none}
@@ -23,7 +23,8 @@
   .bar{position:absolute;top:0;bottom:0;width:100%;transition:width .4s}
   .s0 .bar{left:0;background:linear-gradient(90deg,#b3261a,#ff7a4a)}
   .s1 .bar{right:0;background:linear-gradient(90deg,#3ac8ff,#1668b8)}
-  .det{font-size:11.5px;opacity:.85;white-space:nowrap}
+  .det{font-size:11.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:860px){.det{font-size:9.5px}}
   .s1 .det{text-align:right}
   .ctr{width:230px;text-align:center}
   #clock{font-size:22px;letter-spacing:2px}
@@ -50,7 +51,45 @@
     border-radius:4px;font-size:12.5px;opacity:0;transition:opacity .6s;white-space:nowrap}
   /* 資訊開關（U）：隱藏所有文字面板與雷達，只留短暫的提示 */
   #hud.notext>:not(#hint),#hud2.notext>:not(#hint){display:none!important}
-  #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:18px;color:#ffb0a0;background:#000;padding:40px;text-align:center}
+  /* 觸控介面（平板）：左下虛擬搖桿＋▲▼、右下動作按鈕、☰ 選單；開啟時 #hud 加上 tui，說明面板收進選單、追蹤面板與雷達往上移讓出按鈕位置 */
+  #touch{position:fixed;inset:0;pointer-events:none;display:none;z-index:5;font-size:15px;color:#dbe9ff;-webkit-touch-callout:none}
+  #touch.on{display:block}
+  #touch .tb{pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;cursor:pointer;
+    background:rgba(14,26,52,.55);border:1px solid rgba(140,190,255,.45);border-radius:12px;text-shadow:0 0 3px #000;line-height:1.25;text-align:center}
+  #touch .tb small{font-size:11px;opacity:.8}
+  #touch .tb.act{background:rgba(40,90,170,.6);border-color:rgba(170,215,255,.8)}
+  #touch .tb.dn{background:rgba(90,150,240,.75);border-color:#d8ecff}
+  #tjoy{position:absolute;left:28px;bottom:28px;width:150px;height:150px;border-radius:50%;pointer-events:auto;touch-action:none;
+    background:radial-gradient(circle,rgba(40,70,130,.18) 0,rgba(20,40,80,.4) 70%);border:1px solid rgba(140,190,255,.45)}
+  #tknob{position:absolute;left:43px;top:43px;width:64px;height:64px;border-radius:50%;background:rgba(150,200,255,.3);border:1px solid rgba(210,235,255,.75);pointer-events:none}
+  #tud{position:absolute;left:192px;bottom:28px;flex-direction:column;gap:10px}
+  #tud .tb{width:68px;height:68px;font-size:20px}
+  #tboost{position:absolute;left:28px;bottom:192px;width:96px;height:44px}
+  #tact{position:absolute;right:28px;bottom:28px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+  #tmb{width:112px;height:44px}
+  #tobs{grid-template-columns:repeat(2,84px);gap:10px}
+  #tobs .tb{height:58px}
+  #tman{align-items:flex-end;gap:10px}
+  #tman .tcol{display:flex;flex-direction:column;gap:10px}
+  #tman .tcol .tb{width:76px;height:52px}
+  #tfire{width:112px;height:112px;border-radius:50%!important;font-size:19px}
+  #tmenu{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);pointer-events:auto;touch-action:none}
+  #tmenu.open{display:flex}
+  #tmp{width:min(640px,94vw);max-height:88vh;overflow:auto;touch-action:pan-y;box-sizing:border-box;background:rgba(6,12,24,.93);
+    border:1px solid rgba(120,170,255,.4);border-radius:10px;padding:12px 16px 4px;font-size:13px;line-height:1.65}
+  #tmp .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  #tmp .hd b{font-size:16px;color:#ffd98a}
+  #tmp h4{margin:8px 0 4px;color:#ffd98a;font-weight:600;font-size:13px}
+  #tmp .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-bottom:6px}
+  #tmp .g .tb{height:50px;font-size:14px;touch-action:pan-y}
+  #tmp .doc{opacity:.9}
+  #hud.tui #help{display:none}
+  #hud.tui #follow{bottom:200px}
+  #hud.tui #map{bottom:236px}
+  @media (min-width:1000px){#hud.tui #follow{bottom:14px}}
+  @media (max-height:700px){#hud.tui #map{width:150px;height:150px;bottom:218px}}
+  @media (max-height:540px){#hud.tui #map{display:none}}
+  #err{position:fixed;inset:0;display:none;z-index:10;align-items:center;justify-content:center;font-size:18px;color:#ffb0a0;background:#000;padding:40px;text-align:center}
 </style>
 </head>
 <body>
@@ -90,6 +129,24 @@
   <canvas id="map" width="400" height="400"></canvas>
   <div id="banner"><div class="b1" id="b1"></div><div class="b2" id="b2"></div></div>
   <div id="hint"></div>
+</div>
+<div id="touch">
+  <div id="tboost" class="tb" data-act="boost">加速<small>4 倍</small></div>
+  <div id="tjoy"><div id="tknob"></div></div>
+  <div id="tud"><div class="tb" data-hold="up" id="tup">▲<small>上升</small></div><div class="tb" data-hold="down" id="tdn">▼<small>下降</small></div></div>
+  <div id="tact">
+    <div class="tb" data-act="menu" id="tmb">☰ 選單</div>
+    <div id="tobs"><div class="tb" data-act="fc">追蹤<small>中央戰艦</small></div><div class="tb" data-act="ctl">操作<small>親自駕駛</small></div><div class="tb" data-act="cin">導播<small>自動運鏡</small></div><div class="tb" data-act="free">自由<small>巡航</small></div></div>
+    <div id="tman"><div class="tcol"><div class="tb" data-act="sp" id="tsp">特殊</div><div class="tb" data-act="ctl">交還<small>電腦</small></div></div><div class="tb" data-hold="fire" id="tfire">主炮<small>按住開火</small></div></div>
+  </div>
+  <div id="tmenu"><div id="tmp">
+    <div class="hd"><b>選單</b><div class="tb" data-act="close" style="width:64px;height:40px">✕</div></div>
+    <div class="doc">・點一下戰艦：追蹤　・單指拖曳空白處：轉動視角（追蹤時環繞目標）<br>
+    ・雙指開合：拉近／拉遠（自由巡航時前進／後退）<br>
+    ・左下搖桿：移動（操作戰艦時轉向）　・加速：自由巡航 4 倍速<br>
+    ・▲▼：上升／下降（追蹤時拉近／拉遠，操作戰艦時推進／逆噴）</div>
+    <div id="tmg"></div>
+  </div></div>
 </div>
 <div id="err"></div>
 <script>
@@ -1453,7 +1510,7 @@ function shipWeapons(s, F, E, dt) {
   if (M && !s.hvPh) {
     s.mainCd -= dt;
     if (s.salvoLeft > 0) { s.salvoT -= dt; if (s.salvoT <= 0) { if (t && t.alive) fireBeam(s, t, M.n - s.salvoLeft); s.salvoLeft--; s.salvoT = .07; } }
-    else if (t && s.mainCd <= 0 && (!man || keys.Space || pad.fire)) {
+    else if (t && s.mainCd <= 0 && (!man || keys.Space || inp.fire)) {
       const dx = t.px - s.px, dy = t.py - s.py, dz = t.pz - s.pz, d = Math.hypot(dx, dy, dz) || 1;
       if (d < s.mr && (dx * s.fx + dy * s.fy + dz * s.fz) / d > (man ? .955 : .985)) {
         if (man || lofClear(s, F, dx / d, dy / d, dz / d, d)) { s.salvoLeft = M.n; s.salvoT = 0; s.mainCd = M.cd * rr(.85, 1.2); }
@@ -1600,7 +1657,7 @@ function shipUpdate(s, dt) {
     // 手動操作：W/S＝主推進器／逆噴，A/D＝左右轉，Q/E＝俯仰；放開按鍵就依慣性滑行、停止轉向。舵效與推力為平時的 2.5 倍（否則大艦反應太慢，不好操作）
     // 手把：左搖桿＝轉向（左右偏航、上下俯仰，往上推＝艦艏抬起），RT／LT＝推進／逆噴；皆為類比量
     let th = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), yw = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), pt = (keys.KeyE ? 1 : 0) - (keys.KeyQ ? 1 : 0);
-    if (pad.on) { th = clamp(th + pad.rt - pad.lt, -1, 1); yw = clamp(yw + pad.lx, -1, 1); pt = clamp(pt - pad.ly, -1, 1); }
+    th = clamp(th + inp.rt - inp.lt, -1, 1); yw = clamp(yw + inp.lx, -1, 1); pt = clamp(pt - inp.ly, -1, 1);   // 手把／觸控（inp）
     let k = th > 0 ? s.acc * 9 * th : th < 0 ? S.retro * 9 * th : 0;
     if (th > 0 && (s.vx - F.avx) * s.fx + (s.vy - F.avy) * s.fy + (s.vz - F.avz) * s.fz > S.vmax * 2.2) k = 0;      // 相對於艦隊的速度上限
     ax = s.fx * k; ay = s.fy * k; az = s.fz * k;
@@ -2174,7 +2231,7 @@ function camOverview() {
 function setCtl(on) {
   if (!on) { ctl.ship = null; hudT = 0; return; }
   let T = cam.mode === 'follow' ? cam.target : null;
-  if (!T || T.kind !== 0 || !T.alive) { T = pickCenter(); if (!T || !T.alive) return; follow(T); }
+  if (!T || T.kind !== 0 || !T.alive) { T = pickCenter(); if (!T || !T.alive) { showHint('畫面中央沒有戰艦：先點選（追蹤）一艘戰艦，再接手操作', 3); return; } follow(T); }
   ctl.ship = T; cam.dist = clamp(cam.dist, T.radius * 3, T.radius * 6); hudT = 0;
 }
 function follow(t) { if (!t) return; if (ctl.ship !== t) ctl.ship = null; cam.mode = 'follow'; cam.target = t; cam.dist = clamp(cam.dist, t.radius * 2.2, 6000); if (cam.dist > t.radius * 12 || cam.dist < t.radius * 2.5) cam.dist = t.radius * 4.5; cam.oyaw = Math.atan2(-cam.f[0], -cam.f[2]); cam.opitch = Math.asin(clamp(-cam.f[1], -1, 1)); }
@@ -2197,8 +2254,8 @@ function camUpdate(dt) {
     const cp = Math.cos(cam.pitch); cam.f = [Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), Math.cos(cam.yaw) * cp]; camBasis();
     let mx = 0, my = 0, mz = 0;
     if (keys.KeyW || keys.ArrowUp) mz += 1; if (keys.KeyS || keys.ArrowDown) mz -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1; if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyE) my += 1; if (keys.KeyQ) my -= 1;
-    if (pad.on) { mz = clamp(mz - pad.ly, -1, 1); mx = clamp(mx + pad.lx, -1, 1); my = clamp(my + pad.rt - pad.lt, -1, 1); }   // 手把：左搖桿移動、RT/LT 上升／下降（類比）
-    const sp = cam.speed * (keys.ShiftLeft || keys.ShiftRight || pad.boost ? 4 : 1), f = cam.f, r = cam.r;
+    mz = clamp(mz - inp.ly, -1, 1); mx = clamp(mx + inp.lx, -1, 1); my = clamp(my + inp.rt - inp.lt, -1, 1);   // 手把左搖桿／觸控搖桿移動，RT・▲ 上升、LT・▼ 下降（類比）
+    const sp = cam.speed * (keys.ShiftLeft || keys.ShiftRight || inp.boost ? 4 : 1), f = cam.f, r = cam.r;
     const tx = (f[0] * mz + r[0] * mx) * sp, ty = (f[1] * mz + my) * sp, tz = (f[2] * mz + r[2] * mx) * sp, k = Math.min(1, dt * 5);
     cam.vx += (tx - cam.vx) * k; cam.vy += (ty - cam.vy) * k; cam.vz += (tz - cam.vz) * k;
     cam.px += cam.vx * dt; cam.py += cam.vy * dt; cam.pz += cam.vz * dt;
@@ -2208,14 +2265,14 @@ function camUpdate(dt) {
   } else if (cam.mode === 'follow') {
     const T = cam.target; if (!T || (T.kind === 0 ? T.gone : !T.alive)) { toFree(); return camUpdate(dt); }
     const mc = ctl.ship === T;
-    if (mc && !drag && !pad.look) {                                             // 操作中：鏡頭自動回到艦艉後上方（拖曳滑鼠或推右搖桿可暫時環視）
+    if (mc && !drag && !inp.look) {                                             // 操作中：鏡頭自動回到艦艉後上方（拖曳滑鼠或推右搖桿可暫時環視）
       let wx = -T.fx * .95 + T.ux * .3, wy = -T.fy * .95 + T.uy * .3, wz = -T.fz * .95 + T.uz * .3; const wl = Math.hypot(wx, wy, wz), c0 = Math.cos(cam.opitch), k = Math.min(1, dt * 2.2);
       let ax = Math.sin(cam.oyaw) * c0, ay = Math.sin(cam.opitch), az = Math.cos(cam.oyaw) * c0; ax += (wx / wl - ax) * k; ay += (wy / wl - ay) * k; az += (wz / wl - az) * k;
       const al = Math.hypot(ax, ay, az) || 1; cam.opitch = Math.asin(clamp(ay / al, -1, 1)); cam.oyaw = Math.atan2(ax, az);
     }
     const cp = Math.cos(cam.opitch), ox = Math.sin(cam.oyaw) * cp, oy = Math.sin(cam.opitch), oz = Math.cos(cam.oyaw) * cp;
     cam.px = T.px + ox * cam.dist; cam.py = T.py + oy * cam.dist; cam.pz = T.pz + oz * cam.dist; cam.f = [-ox, -oy, -oz];
-    if (mc && !drag && !pad.look) { const R = T.radius * 4; let lx = T.px + T.fx * R - cam.px, ly = T.py + T.fy * R - cam.py, lz = T.pz + T.fz * R - cam.pz; const ll = Math.hypot(lx, ly, lz) || 1; cam.f = [lx / ll, ly / ll, lz / ll]; }   // 視線朝艦艏前方
+    if (mc && !drag && !inp.look) { const R = T.radius * 4; let lx = T.px + T.fx * R - cam.px, ly = T.py + T.fy * R - cam.py, lz = T.pz + T.fz * R - cam.pz; const ll = Math.hypot(lx, ly, lz) || 1; cam.f = [lx / ll, ly / ll, lz / ll]; }   // 視線朝艦艏前方
     camBasis();
   } else {
     // 導播鏡頭：自動切換環繞主力艦／尾隨空戰艇／全景／舷側視角
@@ -2261,19 +2318,41 @@ function pickRay(x, y, eo) {
   }
   return best;
 }
-canvas.addEventListener('pointerdown', e => { audioInit(); drag = { x: e.clientX, y: e.clientY, moved: 0 }; try { canvas.setPointerCapture(e.pointerId); } catch (_) { } });
+// 畫布上的指標：單指／滑鼠拖曳＝轉動視角、點一下＝追蹤戰艦；兩指同時按住＝開合縮放（這時不算點擊；放開後要重新按下才會再轉動視角，避免跳動）
+const ptrs = new Map(); let pinch = 0;
+const ptrDist = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
+canvas.addEventListener('pointerdown', e => {
+  audioInit(); if (e.pointerType === 'touch') touchOn(true);
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]); try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
+  if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY, moved: 0, id: e.pointerId, tap: e.pointerType === 'touch' ? 12 : 4 };
+  else if (ptrs.size === 2) { pinch = ptrDist(); if (drag) drag.moved = 1e9; }
+});
+function pinchZoom(k, dpx) {                                          // k＝舊距離／新距離（張開 < 1）；dpx＝兩指距離的變化（像素）
+  if (cam.mode === 'cin') toFree();
+  if (cam.mode === 'follow' && cam.target) cam.dist = clamp(cam.dist * k, cam.target.radius * 1.6, 8000);
+  else { const m = dpx * cam.speed * .006; cam.px += cam.f[0] * m; cam.py += cam.f[1] * m; cam.pz += cam.f[2] * m; }   // 自由巡航：沿視線前進／後退
+}
 canvas.addEventListener('pointermove', e => {
-  if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
-  if (drag.moved < 4) return;
+  if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size >= 2) { if (pinch) { const d = ptrDist(); pinchZoom(pinch / d, d - pinch); pinch = d; } return; }
+  if (!drag || drag.id !== e.pointerId) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+  if (drag.moved < drag.tap) return;
   if (cam.mode === 'cin') toFree();
   if (cam.mode === 'free') { cam.yaw -= dx * .0032; cam.pitch = clamp(cam.pitch - dy * .0032, -1.55, 1.55); }
   else { cam.oyaw -= dx * .005; cam.opitch = clamp(cam.opitch + dy * .005, -1.5, 1.5); }
 });
-const endDrag = e => { if (drag && drag.moved < 4 && e.type === 'pointerup') { const s = pickShip(e.clientX, e.clientY); if (s) follow(s); } drag = null; };
+const endDrag = e => {
+  ptrs.delete(e.pointerId);
+  if (drag && drag.id === e.pointerId) { if (drag.moved < drag.tap && e.type === 'pointerup') { const s = pickShip(e.clientX, e.clientY); if (s) { follow(s); touchRefresh(); } } drag = null; }
+  if (ptrs.size < 2 && pinch) { pinch = 0; drag = null; }
+};
 canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
 canvas.addEventListener('wheel', e => { e.preventDefault(); const k = Math.exp(clamp(e.deltaY, -200, 200) * .0015); if (cam.mode === 'follow') cam.dist = clamp(cam.dist * k, cam.target.radius * 1.6, 8000); else cam.speed = clamp(cam.speed / k, 30, 5000); }, { passive: false });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; touch.up = touch.down = touch.fire = false; });
+// 手機／平板的瀏覽器只把「手指離開螢幕」算成使用者操作，音效要在這時才能啟動
+addEventListener('pointerup', () => audioInit(), true); addEventListener('touchend', () => audioInit(), true);
+document.addEventListener('gesturestart', e => e.preventDefault());      // Safari：避免雙指開合縮放整個網頁
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -2318,21 +2397,21 @@ function stepTime(d) { opt.tsIdx = clamp(opt.tsIdx + d, 0, TSCALE.length - 1); }
 // 按住 Back 時進入第二層：十字鍵調立體、面板鍵切換說明／標記／雷達／音效；只短按 Back（沒有搭配其他鍵）放開時才是「全景」。
 const PB = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, BACK: 8, START: 9, LS: 10, RS: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
 const pad = { on: false, g: null, name: '', lx: 0, ly: 0, rx: 0, ry: 0, lt: 0, rt: 0, b: new Array(16).fill(false), pb: new Array(16).fill(false),
-  look: false, fire: false, boost: false, combo: false, hitT: null, hitCd: 0, salvo: false, hvPh: 0, rumT: 0 };
+  fire: false, boost: false, combo: false, hitT: null, hitCd: 0, salvo: false, hvPh: 0, rumT: 0 };
 function padStick(x, y) { const m = Math.hypot(x, y), dz = .16; if (m < dz) return [0, 0]; const k = Math.min(1, (m - dz) / (1 - dz)) ** 1.5 / m; return [x * k, y * k]; }   // 圓形死區＋曲線：小幅推動更細膩
 function padRumble(ms, strong, weak) {
   const v = pad.g && pad.g.vibrationActuator, now = performance.now(); if (!v || !v.playEffect || now < pad.rumT) return; pad.rumT = now + ms * .6;
   try { const p = v.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }); if (p && p.catch) p.catch(() => { }); } catch (_) { }
 }
 function padShow(on) {
-  $('keyhelp').style.display = on ? 'none' : ''; $('padhelp').style.display = on ? '' : 'none';
+  $('keyhelp').style.display = on ? 'none' : ''; $('padhelp').style.display = on ? '' : 'none'; touchApply();
   showHint(on ? `已連接遊戲手把：${pad.name}　（按住 Back＋Y 顯示／隱藏說明）` : '遊戲手把已中斷', on ? 4.5 : 3); hudT = 0;
 }
 function padPoll(dt) {
   let list = []; try { list = navigator.getGamepads ? navigator.getGamepads() : []; } catch (_) { }
   let g = null;
   for (const p of list) { if (!p || !p.connected) continue; const sp = p.mapping === 'standard', sg = g && g.mapping === 'standard'; if (!g || (sp && !sg) || (sp === sg && p.timestamp > g.timestamp)) g = p; }   // 優先用標準配置、最近有動作的手把
-  if (!g) { if (pad.on) { pad.on = false; pad.g = null; pad.lx = pad.ly = pad.rx = pad.ry = pad.lt = pad.rt = 0; pad.b.fill(false); pad.pb.fill(false); pad.look = pad.fire = pad.boost = false; padShow(false); } return; }
+  if (!g) { if (pad.on) { pad.on = false; pad.g = null; pad.lx = pad.ly = pad.rx = pad.ry = pad.lt = pad.rt = 0; pad.b.fill(false); pad.pb.fill(false); pad.fire = pad.boost = false; padShow(false); } return; }
   pad.g = g;
   if (!pad.on) { pad.on = true; pad.name = (g.id.replace(/\(.*?\)/g, '').replace(/[<>&"']/g, '').trim() || '手把').slice(0, 40); padShow(true); }
   const A = g.axes, B = g.buttons, bv = i => { const b = B[i]; return b == null ? 0 : typeof b === 'object' ? b.value : +b; }, bp = i => { const b = B[i]; return b == null ? false : typeof b === 'object' ? b.pressed : b > .5; };
@@ -2363,15 +2442,6 @@ function padPoll(dt) {
     if (hit(PB.RS)) setText(!opt.text);
   }
   pad.fire = !!ctl.ship && pad.b[PB.A] && !pad.b[PB.BACK]; pad.boost = pad.b[PB.LS];
-  // 右搖桿：視角（和滑鼠拖曳同方向）；導播鏡頭中推動搖桿會切回自由巡航
-  pad.look = !!(pad.rx || pad.ry);
-  if (cam.mode === 'cin' && (pad.look || pad.lx || pad.ly || pad.lt || pad.rt)) toFree();
-  if (pad.look) {
-    if (cam.mode === 'free') { cam.yaw -= pad.rx * 2 * dt; cam.pitch = clamp(cam.pitch - pad.ry * 1.6 * dt, -1.55, 1.55); }
-    else { cam.oyaw -= pad.rx * 2.4 * dt; cam.opitch = clamp(cam.opitch + pad.ry * 2 * dt, -1.5, 1.5); }
-  }
-  // 追蹤（非操作）時：扳機與左搖桿上下＝拉近／拉遠
-  if (cam.mode === 'follow' && !ctl.ship && cam.target) { const z = (pad.lt - pad.rt + pad.ly) * 1.6 * dt; if (z) cam.dist = clamp(cam.dist * Math.exp(z), cam.target.radius * 1.6, 8000); }
   // 震動回饋：自己操作的戰艦主炮齊射、重型武器發射、受到攻擊
   const s = ctl.ship;
   if (s && s.alive) {
@@ -2380,6 +2450,124 @@ function padPoll(dt) {
     else if (pad.hitT !== null && s.lastHit > pad.hitT && performance.now() > pad.hitCd) { padRumble(140, .25, .6); pad.hitCd = performance.now() + 700; }   // 受攻擊：最多每 0.7 秒震一次
     pad.salvo = s.salvoLeft > 0; pad.hvPh = s.hvPh; pad.hitT = s.lastHit;
   } else { pad.salvo = false; pad.hvPh = 0; pad.hitT = null; }
+}
+
+// ---- 手把與觸控的類比量合併（inp）：鏡頭移動、戰艦轉向／推力、主炮都讀 inp ----
+// lx/ly＝手把左搖桿＋觸控搖桿，rx/ry＝手把右搖桿，lt/rt＝手把扳機或觸控 ▼／▲（按住＝1）
+const inp = { lx: 0, ly: 0, rx: 0, ry: 0, lt: 0, rt: 0, boost: false, fire: false, look: false };
+function inputPoll(dt) {
+  padPoll(dt);
+  inp.lx = clamp(pad.lx + touch.jx, -1, 1); inp.ly = clamp(pad.ly + touch.jy, -1, 1); inp.rx = pad.rx; inp.ry = pad.ry;
+  inp.lt = Math.max(pad.lt, touch.down ? 1 : 0); inp.rt = Math.max(pad.rt, touch.up ? 1 : 0);
+  inp.boost = pad.boost || touch.boost; inp.fire = !!ctl.ship && (pad.fire || touch.fire); inp.look = !!(inp.rx || inp.ry);
+  // 導播鏡頭中推動搖桿或 ▲▼ 會切回自由巡航
+  if (cam.mode === 'cin' && (inp.look || inp.lx || inp.ly || inp.lt || inp.rt)) toFree();
+  // 右搖桿：視角（和滑鼠拖曳同方向）
+  if (inp.look) {
+    if (cam.mode === 'free') { cam.yaw -= inp.rx * 2 * dt; cam.pitch = clamp(cam.pitch - inp.ry * 1.6 * dt, -1.55, 1.55); }
+    else { cam.oyaw -= inp.rx * 2.4 * dt; cam.opitch = clamp(cam.opitch + inp.ry * 2 * dt, -1.5, 1.5); }
+  }
+  // 追蹤（非操作）時：RT・▲＝拉近、LT・▼＝拉遠，搖桿上下也可拉近／拉遠
+  if (cam.mode === 'follow' && !ctl.ship && cam.target) { const z = (inp.lt - inp.rt + inp.ly) * 1.6 * dt; if (z) cam.dist = clamp(cam.dist * Math.exp(z), cam.target.radius * 1.6, 8000); }
+}
+
+// ---- 觸控（平板）----
+// 主要指標是手指的裝置在載入時、其他裝置在第一次用手指觸碰畫面時開啟觸控介面（#touch）：
+// 左下虛擬搖桿＋▲▼（＝手把左搖桿與 RT/LT）、加速切換；右下動作按鈕依模式變換（觀戰：追蹤／操作／導播／自由；操作中：主炮（按住）／特殊／交還）；
+// ☰ 選單放其餘所有功能與說明。動作按鈕在按下瞬間觸發；選單按鈕用 click（可以捲動選單而不誤觸，全螢幕與音效也需要 click 才被瀏覽器允許）
+const touch = { on: false, ctrls: true, jx: 0, jy: 0, up: false, down: false, fire: false, boost: false, joyId: null, menu: false, lab: '' };
+const TMENU = [
+  ['鏡頭', [['ov', '全景'], ['free', '自由巡航'], ['cin', '導播鏡頭'], ['fc', '追蹤中央'], ['prev', '上一艘'], ['next', '下一艘'], ['f0', '帝國旗艦'], ['f1', '聯邦旗艦']]],
+  ['時間', [['pause', '暫停', () => [opt.paused ? '暫停中' : '進行中', opt.paused]], ['ts-', '減慢', () => [TSCALE[opt.tsIdx] + '×']], ['ts+', '加快', () => [TSCALE[opt.tsIdx] + '×']]]],
+  ['顯示與音效', [['mk', '戰術標記', () => [opt.markers ? '開' : '關', opt.markers]], ['map', '雷達', () => [opt.map ? '開' : '關', opt.map]], ['text', '畫面資訊', () => [opt.text ? '顯示' : '隱藏', opt.text]],
+    ['snd', '音效', () => [audio.on ? '開' : '關', audio.on]], ['gun', '主炮音色', () => [GUN_SND[opt.gun][0]]], ['fs', '全螢幕', () => { const f = !!(document.fullscreenElement || document.webkitFullscreenElement); return [f ? '開' : '關', f]; }],
+    ['tctl', '觸控按鈕', () => [touch.ctrls ? '顯示' : '隱藏', touch.ctrls]]]],
+  ['立體（頭戴顯示器）', [['st', '立體', () => [STEREO_ZH[opt.stereo], opt.stereo > 0]], ['swap', '左右對調', () => [opt.swap ? '開' : '關', opt.swap]], ['d-', '深度 −', () => [`${opt.depth + 1}/${DEPTH_PCT.length}`]], ['d+', '深度 ＋', () => [`${opt.depth + 1}/${DEPTH_PCT.length}`]]]],
+  ['其他', [['new', '重新開戰']]],
+];
+$('tmg').innerHTML = TMENU.map(([t, items]) => `<h4>${t}</h4><div class="g">` + items.map(([a, l]) => `<div class="tb" data-act="${a}"><span>${l}</span><small></small></div>`).join('') + '</div>').join('');
+function menuRefresh() { for (const [, items] of TMENU) for (const [a, , f] of items) { const b = $('tmg').querySelector(`[data-act="${a}"]`), r = f ? f() : ['']; b.lastChild.textContent = r[0]; b.classList.toggle('act', !!r[1]); } }
+function menuOpen(o) { touch.menu = o; $('tmenu').classList.toggle('open', o); if (o) menuRefresh(); }
+function touchOn(hint) { if (touch.on) return; touch.on = true; touchApply(); if (hint) showHint('已開啟觸控操作：左下搖桿移動，右下按鈕，「☰ 選單」有全部功能與說明', 4.5); }
+function touchApply() { $('touch').classList.toggle('on', touch.on); $('hud').classList.toggle('tui', touch.on && touch.ctrls && !pad.on); touch.lab = ''; touchRefresh(); hudT = 0; }
+function toggleFullscreen() {
+  const d = document, el = d.documentElement;
+  try {
+    if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else { const rq = el.requestFullscreen || el.webkitRequestFullscreen; if (!rq) { showHint('這個瀏覽器不支援網頁全螢幕（iPhone 可用分享選單的「加入主畫面」）', 4); return; } const p = rq.call(el); if (p && p.catch) p.catch(() => showHint('無法切換全螢幕', 2)); }
+  } catch (_) { showHint('無法切換全螢幕', 2); }
+}
+function touchAct(a) {
+  if (a === 'menu') menuOpen(true);
+  else if (a === 'close') menuOpen(false);
+  else if (a === 'boost') touch.boost = !touch.boost;
+  else if (a === 'fc') followCenter();
+  else if (a === 'ctl') setCtl(!ctl.ship);
+  else if (a === 'cin') toggleCin();
+  else if (a === 'free') toFree();
+  else if (a === 'sp') { if (ctl.ship) ctl.sp = performance.now() + 300; }
+  else if (a === 'ov') camOverview();
+  else if (a === 'prev' || a === 'next') followNext(a === 'next' ? 1 : -1);
+  else if (a === 'f0' || a === 'f1') followFlag(+a[1]);
+  else if (a === 'pause') opt.paused = !opt.paused;
+  else if (a === 'ts-' || a === 'ts+') { stepTime(a === 'ts+' ? 1 : -1); showHint(`時間倍率 ${TSCALE[opt.tsIdx]}×`, 1.5); }
+  else if (a === 'mk') opt.markers = !opt.markers;
+  else if (a === 'map') toggleMap();
+  else if (a === 'text') setText(!opt.text);
+  else if (a === 'snd') audioToggle();
+  else if (a === 'gun') gunCycle();
+  else if (a === 'fs') toggleFullscreen();
+  else if (a === 'tctl') { touch.ctrls = !touch.ctrls; try { localStorage.setItem('starwar.touch', touch.ctrls ? '1' : '0'); } catch (_) { } touchApply(); }
+  else if (a === 'st') setStereo((opt.stereo + 1) % STEREO_ZH.length);
+  else if (a === 'swap') toggleSwap();
+  else if (a === 'd-' || a === 'd+') { if (opt.stereo) stepDepth(a === 'd+' ? 1 : -1); else showHint('先開啟立體，才能調整深度', 2.5); }
+  else if (a === 'new') { newBattle(); menuOpen(false); }
+  touchRefresh();
+  if (touch.menu) setTimeout(menuRefresh, 120);                       // 全螢幕等非同步的狀態稍後再更新一次
+}
+const tShow = (id, on, d) => { const e = $(id).style, v = on ? (d || 'flex') : 'none'; if (e.display !== v) e.display = v; };
+// 依目前模式更新觸控按鈕（顯示哪一組、▲▼ 的意義、特殊武器名稱）
+function touchRefresh() {
+  if (!touch.on) return;
+  const c = touch.ctrls && !pad.on, T = ctl.ship && ctl.ship.alive ? ctl.ship : null, fol = cam.mode === 'follow', sn = T ? (T.hv ? (T.team ? '光矛' : '巨砲') : T.S.mis ? '飛彈' : '') : '';
+  tShow('tjoy', c, 'block'); tShow('tud', c); tShow('tboost', c && cam.mode === 'free'); tShow('tobs', c && !T, 'grid'); tShow('tman', c && !!T);
+  const lab = (T ? '推進,逆噴' : fol ? '拉近,拉遠' : '上升,下降') + '|' + sn + '|' + (T && T.S.main ? 1 : 0);
+  if (lab !== touch.lab) { touch.lab = lab; const L = lab.split('|')[0].split(','); $('tup').lastChild.textContent = L[0]; $('tdn').lastChild.textContent = L[1]; $('tsp').innerHTML = sn ? `特殊<small>${sn}</small>` : ''; }
+  if (T) { tShow('tsp', !!sn); tShow('tfire', !!T.S.main); }
+  $('tboost').classList.toggle('act', touch.boost);
+}
+(() => {
+  const el = $('touch'), joy = $('tjoy'), knob = $('tknob');
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  // 動作與按住類按鈕（選單外）
+  el.addEventListener('pointerdown', e => {
+    if (e.target.closest('#tmenu')) return;
+    const b = e.target.closest('[data-act],[data-hold]'); if (!b) return;
+    e.preventDefault(); audioInit();
+    if (b.dataset.hold) { try { b.setPointerCapture(e.pointerId); } catch (_) { } touch[b.dataset.hold] = true; b.classList.add('dn'); }
+    else { b.classList.add('dn'); setTimeout(() => b.classList.remove('dn'), 160); if (b.dataset.act !== 'menu') touchAct(b.dataset.act); }
+  });
+  // ☰ 在 click 時才打開：觸控的 click 會在手指離開後送到「當下」手指下的元素，若在按下時就打開，這個 click 會落在選單背景上把它立刻關掉
+  $('tmb').addEventListener('click', () => touchAct('menu'));
+  const rel = e => { const b = e.target.closest ? e.target.closest('[data-hold]') : null; if (b) { touch[b.dataset.hold] = false; b.classList.remove('dn'); } };
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, rel);
+  // 選單：點背景關閉
+  $('tmenu').addEventListener('click', e => { if (e.target === $('tmenu')) { menuOpen(false); return; } const b = e.target.closest('[data-act]'); if (b) touchAct(b.dataset.act); });
+  // 虛擬搖桿：圓形死區 0.12＋1.3 次方曲線，推到邊緣＝1
+  const move = e => {
+    const r = joy.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
+    knob.style.transform = `translate(${x * R * .55}px,${y * R * .55}px)`;
+    const mm = Math.min(1, m), k = mm < .12 ? 0 : ((mm - .12) / .88) ** 1.3 / mm; touch.jx = x * k; touch.jy = y * k;
+  };
+  joy.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); touch.joyId = e.pointerId; try { joy.setPointerCapture(e.pointerId); } catch (_) { } move(e); });
+  joy.addEventListener('pointermove', e => { if (e.pointerId === touch.joyId) move(e); });
+  const end = e => { if (e.pointerId !== touch.joyId) return; touch.joyId = null; touch.jx = touch.jy = 0; knob.style.transform = ''; };
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) joy.addEventListener(t, end);
+})();
+function touchInit() {
+  try { touch.ctrls = localStorage.getItem('starwar.touch') !== '0'; } catch (_) { }
+  let coarse = false; try { coarse = matchMedia('(pointer: coarse)').matches; } catch (_) { }
+  if (coarse) touchOn(true);
 }
 
 // ---- 每幀填入 instance 資料 ----
@@ -2649,6 +2837,7 @@ const fmtT = t => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Mat
 const stat = { fps: 60, minFps: 60, ft: [], acc: 0, cnt: 0, worst: 0, simMs: 0, renMs: 0 };
 function hudUpdate() {
   if (hintT && performance.now() > hintT) { $('hint').style.opacity = 0; hintT = 0; }
+  touchRefresh(); if (touch.menu) menuRefresh();
   if (bannerT && performance.now() > bannerT) { $('banner').style.opacity = 0; bannerT = 0; }
   if (!opt.text) return;
   if (opt.map) drawMap();
@@ -2675,7 +2864,9 @@ function hudUpdate() {
       if (T.alive && cam.mode === 'follow') h += `<br><span class="btn${mc ? '' : ' on'}" data-act="follow">跟隨</span><span class="btn${mc ? ' on' : ''}" data-act="ctl">操作</span>`;
       if (mc) {
         const sn = T.hv ? (T.team ? '聚能光矛' : '艦首巨砲') : T.S.mis ? '飛彈' : '', sc = T.hv ? (T.hvPh ? '發射中' : T.hvCd > 0 ? `${T.hvCd.toFixed(0)} 秒` : '就緒') : T.S.mis ? (T.misLeft > 0 ? '發射中' : T.misCd > 0 ? `${T.misCd.toFixed(0)} 秒` : '就緒') : '';
-        h += `<br><span class="k">W</span><span class="k">S</span> 推進　<span class="k">A</span><span class="k">D</span> 轉向　<span class="k">Q</span><span class="k">E</span> 俯仰　<span class="k">G</span> 交還電腦<br>` + (T.S.main ? `<span class="k">空白鍵</span> 主炮（${T.salvoLeft > 0 ? '射擊中' : T.mainCd > 0 ? '裝填' : '就緒'}）　` : '') + (sn ? `<span class="k">F</span> ${sn}（${sc}）` : '');
+        const ms = T.salvoLeft > 0 ? '射擊中' : T.mainCd > 0 ? '裝填' : '就緒';
+        if (touch.on && touch.ctrls && !pad.on) h += '<br>' + (T.S.main ? `主炮（${ms}）　` : '') + (sn ? `${sn}（${sc}）` : '') + '<br>觸控：搖桿 轉向　▲ 推進　▼ 逆噴　右下按鈕 開火';   // 觸控：按鍵說明改為簡短一行
+        else h += `<br><span class="k">W</span><span class="k">S</span> 推進　<span class="k">A</span><span class="k">D</span> 轉向　<span class="k">Q</span><span class="k">E</span> 俯仰　<span class="k">G</span> 交還電腦<br>` + (T.S.main ? `<span class="k">空白鍵</span> 主炮（${ms}）　` : '') + (sn ? `<span class="k">F</span> ${sn}（${sc}）` : '');
         if (pad.on) h += `<br>手把：左搖桿 轉向　<span class="k">RT</span><span class="k">LT</span> 推進／逆噴　` + (T.S.main ? '<span class="k">A</span> 主炮　' : '') + (sn ? `<span class="k">B</span> ${sn}　` : '') + '<span class="k">X</span> 交還';
       }
       fp.innerHTML = h;
@@ -2714,7 +2905,7 @@ function frame(now) {
   stat.acc += raw; stat.cnt++;
   if (stat.acc >= .5) { stat.fps = stat.cnt / stat.acc; stat.acc = 0; stat.cnt = 0; let mx = 0; for (const v of stat.ft) if (v > mx) mx = v; stat.minFps = 1 / Math.max(mx, 1e-3); }
   const t0 = performance.now();
-  padPoll(rdt);
+  inputPoll(rdt);
   if (!opt.paused) {
     const sdt = rdt * TSCALE[opt.tsIdx], n = Math.max(1, Math.ceil(sdt / (1 / 40))), h = sdt / n;
     for (let i = 0; i < n; i++) simStep(h);
@@ -2748,9 +2939,9 @@ window.__sw = {
   ff(sec) { audio.skip = true; const n = Math.ceil(sec * 30); for (let i = 0; i < n && !battle.over; i++) simStep(1 / 30); audio.skip = false; return this.state; },
   run(seed, maxT) { audio.skip = true; initBattle(seed); const t0 = performance.now(); while (!battle.over && simTime < (maxT || 1200)) simStep(1 / 30); audio.skip = false; const s = this.state; s.ms = performance.now() - t0; return s; },
   audio, SFX, aNoiseBuf, simStats, hullTex, GUN_SND, playSfx,
-  newBattle, cam, opt, follow, cinPick, stereo, setStereo, pad, padPoll, pickShip, pickCenter, render, hudLayout, get fleets() { return fleets; }, get ships() { return ships; }, get fightersArr() { return fighters; }, meshInfo: () => MESH.all.map(g => g.nv / 3),
+  newBattle, cam, opt, follow, cinPick, stereo, setStereo, pad, padPoll, inp, touch, touchAct, pickShip, pickCenter, render, hudLayout, get fleets() { return fleets; }, get ships() { return ships; }, get fightersArr() { return fighters; }, meshInfo: () => MESH.all.map(g => g.nv / 3),
 };
-try { resize(); newBattle(); try { if (localStorage.getItem('starwar.text') === '0') setText(false); } catch (_) { } loadStereo(); requestAnimationFrame(frame); } catch (e) { const el = $('err'); el.style.display = 'flex'; el.textContent = '初始化失敗：' + e.message; throw e; }
+try { resize(); newBattle(); try { if (localStorage.getItem('starwar.text') === '0') setText(false); } catch (_) { } loadStereo(); touchInit(); requestAnimationFrame(frame); } catch (e) { const el = $('err'); el.style.display = 'flex'; el.textContent = '初始化失敗：' + e.message; throw e; }
 </script>
 </body>
 </html>
