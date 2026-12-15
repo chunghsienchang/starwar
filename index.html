@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>星際會戰</title>
+<!-- 內嵌圖示（SVG data URI）：兩軍光束交會；避免瀏覽器自動去要 /favicon.ico 而出現 404 -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060b1c'/%3E%3Ccircle cx='13' cy='13' r='1.8' fill='%23a8c4ff'/%3E%3Ccircle cx='50' cy='9' r='1.4' fill='%23a8c4ff'/%3E%3Ccircle cx='55' cy='27' r='1.2' fill='%23a8c4ff'/%3E%3Ccircle cx='9' cy='33' r='1.2' fill='%23a8c4ff'/%3E%3Cpath d='M6 58L27 35' stroke='%23ff7a55' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M58 58L37 35' stroke='%2355ccff' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='30' r='11' fill='%23ffd27a' opacity='.35'/%3E%3Cpath d='M32 14L35.5 26.5L48 30L35.5 33.5L32 46L28.5 33.5L16 30L28.5 26.5Z' fill='%23fff8e6'/%3E%3C/svg%3E">
 <style>
   html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#cfe3ff;
     font-family:-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;user-select:none;-webkit-user-select:none}
@@ -44,7 +46,7 @@
   #banner{position:absolute;left:0;right:0;top:27%;text-align:center;opacity:0;transition:opacity .8s}
   #banner .b1{font-size:44px;letter-spacing:14px;font-weight:700;color:#fff;text-shadow:0 0 24px rgba(120,180,255,.9),0 0 4px #000}
   #banner .b2{font-size:16px;letter-spacing:4px;margin-top:12px;color:#d8e6ff}
-  #hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:5px 14px;background:rgba(6,12,24,.62);border:1px solid rgba(120,170,255,.28);
+  #hint{position:absolute;left:50%;top:68px;transform:translateX(-50%);padding:5px 14px;background:rgba(6,12,24,.62);border:1px solid rgba(120,170,255,.28);
     border-radius:4px;font-size:12.5px;opacity:0;transition:opacity .6s;white-space:nowrap}
   /* 資訊開關（U）：隱藏所有文字面板與雷達，只留短暫的提示 */
   #hud.notext>:not(#hint),#hud2.notext>:not(#hint){display:none!important}
@@ -61,7 +63,7 @@
   </div>
   <div id="feed"></div>
   <div id="info" class="mono"></div>
-  <div id="help">
+  <div id="help"><div id="keyhelp">
     <b>【觀戰操作】</b><br>
     滑鼠拖曳：轉動視角　滾輪：巡航速度／追蹤距離<br>
     <span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span> 前後左右
@@ -72,7 +74,18 @@
     <span class="k">T</span> 戰術標記　<span class="k">M</span> 雷達　<span class="k">V</span> 音效　<span class="k">B</span> 主炮音色<br>
     <span class="k">H</span> 說明　<span class="k">U</span> 隱藏資訊　<span class="k">N</span> 重新開戰<br>
     <span class="k">3</span> 立體（左右分割，頭戴顯示器用）　<span class="k">Shift</span>+<span class="k">3</span> 左右對調　<span class="k">,</span><span class="k">.</span> 深度
-  </div>
+  </div><div id="padhelp" style="display:none">
+    <b>【手把操作】</b>（鍵盤滑鼠仍可同時使用）<br>
+    左搖桿 移動　右搖桿 視角　<span class="k">LT</span>/<span class="k">RT</span> 下降／上升（追蹤時：拉遠／拉近）<br>
+    按下左搖桿 加速　<span class="k">A</span> 追蹤畫面中央的戰艦　<span class="k">B</span> 自由巡航<br>
+    <span class="k">X</span> 親自操作／交還電腦　<span class="k">Y</span> 導播鏡頭　<span class="k">LB</span>/<span class="k">RB</span> 上／下一艘<br>
+    十字鍵 <span class="k">↑</span><span class="k">↓</span> 時間倍率　<span class="k">←</span><span class="k">→</span> 兩軍旗艦　<span class="k">Start</span> 暫停<br>
+    <span class="k">Back</span> 全景　按下右搖桿 隱藏資訊<br>
+    <b>操作戰艦時</b>：左搖桿 轉向　<span class="k">RT</span> 推進　<span class="k">LT</span> 逆噴<br>
+    <span class="k">A</span> 主炮（按住）　<span class="k">B</span> 特殊武器　右搖桿 環視<br>
+    <b>按住 Back＋</b>：<span class="k">→</span> 立體　<span class="k">←</span> 左右對調　<span class="k">↑</span><span class="k">↓</span> 深度<br>
+    <span class="k">Y</span> 說明　<span class="k">X</span> 戰術標記　<span class="k">A</span> 雷達　<span class="k">B</span> 音效
+  </div></div>
   <div id="follow"></div>
   <canvas id="map" width="400" height="400"></canvas>
   <div id="banner"><div class="b1" id="b1"></div><div class="b2" id="b2"></div></div>
@@ -1440,7 +1453,7 @@ function shipWeapons(s, F, E, dt) {
   if (M && !s.hvPh) {
     s.mainCd -= dt;
     if (s.salvoLeft > 0) { s.salvoT -= dt; if (s.salvoT <= 0) { if (t && t.alive) fireBeam(s, t, M.n - s.salvoLeft); s.salvoLeft--; s.salvoT = .07; } }
-    else if (t && s.mainCd <= 0 && (!man || keys.Space)) {
+    else if (t && s.mainCd <= 0 && (!man || keys.Space || pad.fire)) {
       const dx = t.px - s.px, dy = t.py - s.py, dz = t.pz - s.pz, d = Math.hypot(dx, dy, dz) || 1;
       if (d < s.mr && (dx * s.fx + dy * s.fy + dz * s.fz) / d > (man ? .955 : .985)) {
         if (man || lofClear(s, F, dx / d, dy / d, dz / d, d)) { s.salvoLeft = M.n; s.salvoT = 0; s.mainCd = M.cd * rr(.85, 1.2); }
@@ -1585,8 +1598,10 @@ function shipUpdate(s, dt) {
   }
   if (man) {
     // 手動操作：W/S＝主推進器／逆噴，A/D＝左右轉，Q/E＝俯仰；放開按鍵就依慣性滑行、停止轉向。舵效與推力為平時的 2.5 倍（否則大艦反應太慢，不好操作）
-    const th = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), yw = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), pt = (keys.KeyE ? 1 : 0) - (keys.KeyQ ? 1 : 0);
-    let k = th > 0 ? s.acc * 9 : th < 0 ? -S.retro * 9 : 0;
+    // 手把：左搖桿＝轉向（左右偏航、上下俯仰，往上推＝艦艏抬起），RT／LT＝推進／逆噴；皆為類比量
+    let th = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0), yw = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), pt = (keys.KeyE ? 1 : 0) - (keys.KeyQ ? 1 : 0);
+    if (pad.on) { th = clamp(th + pad.rt - pad.lt, -1, 1); yw = clamp(yw + pad.lx, -1, 1); pt = clamp(pt - pad.ly, -1, 1); }
+    let k = th > 0 ? s.acc * 9 * th : th < 0 ? S.retro * 9 * th : 0;
     if (th > 0 && (s.vx - F.avx) * s.fx + (s.vy - F.avy) * s.fy + (s.vz - F.avz) * s.fz > S.vmax * 2.2) k = 0;      // 相對於艦隊的速度上限
     ax = s.fx * k; ay = s.fy * k; az = s.fz * k;
     dx = s.fx + (s.ux * pt - s.rx * yw) * .9; dy = s.fy + (s.uy * pt - s.ry * yw) * .9; dz = s.fz + (s.uz * pt - s.rz * yw) * .9; const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l;   // 由艦艉往前看時 -r 是畫面右方
@@ -2182,7 +2197,8 @@ function camUpdate(dt) {
     const cp = Math.cos(cam.pitch); cam.f = [Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), Math.cos(cam.yaw) * cp]; camBasis();
     let mx = 0, my = 0, mz = 0;
     if (keys.KeyW || keys.ArrowUp) mz += 1; if (keys.KeyS || keys.ArrowDown) mz -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1; if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyE) my += 1; if (keys.KeyQ) my -= 1;
-    const sp = cam.speed * (keys.ShiftLeft || keys.ShiftRight ? 4 : 1), f = cam.f, r = cam.r;
+    if (pad.on) { mz = clamp(mz - pad.ly, -1, 1); mx = clamp(mx + pad.lx, -1, 1); my = clamp(my + pad.rt - pad.lt, -1, 1); }   // 手把：左搖桿移動、RT/LT 上升／下降（類比）
+    const sp = cam.speed * (keys.ShiftLeft || keys.ShiftRight || pad.boost ? 4 : 1), f = cam.f, r = cam.r;
     const tx = (f[0] * mz + r[0] * mx) * sp, ty = (f[1] * mz + my) * sp, tz = (f[2] * mz + r[2] * mx) * sp, k = Math.min(1, dt * 5);
     cam.vx += (tx - cam.vx) * k; cam.vy += (ty - cam.vy) * k; cam.vz += (tz - cam.vz) * k;
     cam.px += cam.vx * dt; cam.py += cam.vy * dt; cam.pz += cam.vz * dt;
@@ -2192,14 +2208,14 @@ function camUpdate(dt) {
   } else if (cam.mode === 'follow') {
     const T = cam.target; if (!T || (T.kind === 0 ? T.gone : !T.alive)) { toFree(); return camUpdate(dt); }
     const mc = ctl.ship === T;
-    if (mc && !drag) {                                               // 操作中：鏡頭自動回到艦艉後上方（拖曳滑鼠可暫時環視）
+    if (mc && !drag && !pad.look) {                                             // 操作中：鏡頭自動回到艦艉後上方（拖曳滑鼠或推右搖桿可暫時環視）
       let wx = -T.fx * .95 + T.ux * .3, wy = -T.fy * .95 + T.uy * .3, wz = -T.fz * .95 + T.uz * .3; const wl = Math.hypot(wx, wy, wz), c0 = Math.cos(cam.opitch), k = Math.min(1, dt * 2.2);
       let ax = Math.sin(cam.oyaw) * c0, ay = Math.sin(cam.opitch), az = Math.cos(cam.oyaw) * c0; ax += (wx / wl - ax) * k; ay += (wy / wl - ay) * k; az += (wz / wl - az) * k;
       const al = Math.hypot(ax, ay, az) || 1; cam.opitch = Math.asin(clamp(ay / al, -1, 1)); cam.oyaw = Math.atan2(ax, az);
     }
     const cp = Math.cos(cam.opitch), ox = Math.sin(cam.oyaw) * cp, oy = Math.sin(cam.opitch), oz = Math.cos(cam.oyaw) * cp;
     cam.px = T.px + ox * cam.dist; cam.py = T.py + oy * cam.dist; cam.pz = T.pz + oz * cam.dist; cam.f = [-ox, -oy, -oz];
-    if (mc && !drag) { const R = T.radius * 4; let lx = T.px + T.fx * R - cam.px, ly = T.py + T.fy * R - cam.py, lz = T.pz + T.fz * R - cam.pz; const ll = Math.hypot(lx, ly, lz) || 1; cam.f = [lx / ll, ly / ll, lz / ll]; }   // 視線朝艦艏前方
+    if (mc && !drag && !pad.look) { const R = T.radius * 4; let lx = T.px + T.fx * R - cam.px, ly = T.py + T.fy * R - cam.py, lz = T.pz + T.fz * R - cam.pz; const ll = Math.hypot(lx, ly, lz) || 1; cam.f = [lx / ll, ly / ll, lz / ll]; }   // 視線朝艦艏前方
     camBasis();
   } else {
     // 導播鏡頭：自動切換環繞主力艦／尾隨空戰艇／全景／舷側視角
@@ -2265,28 +2281,106 @@ addEventListener('keydown', e => {
   if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) e.preventDefault();
   if (e.repeat) return;
   if (cam.mode === 'cin' && ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) toFree();
-  if (c === 'KeyC') { if (cam.mode === 'cin') toFree(); else { ctl.ship = null; cam.mode = 'cin'; cam.target = null; cinPick(); } }
+  if (c === 'KeyC') toggleCin();
   else if (c === 'KeyG') setCtl(!ctl.ship);
   else if (c === 'KeyF' && ctl.ship) ctl.sp = performance.now() + 300;                    // 操作中：F＝特殊武器（重型武器／飛彈）
   else if (c === 'Escape') toFree();
   else if (c === 'Tab') followNext(e.shiftKey ? -1 : 1);
-  else if (c === 'Digit1' || c === 'Digit2') { const F = fleets[c === 'Digit1' ? 0 : 1]; follow(F.ships[0].gone ? F.alive[0] : F.ships[0]); }
-  else if (c === 'KeyF') { const s = pickCenter() || ships.filter(s => s.alive).sort((a, b) => ((a.px - cam.px) ** 2 + (a.py - cam.py) ** 2 + (a.pz - cam.pz) ** 2) - ((b.px - cam.px) ** 2 + (b.py - cam.py) ** 2 + (b.pz - cam.pz) ** 2))[0]; follow(s); }
+  else if (c === 'Digit1' || c === 'Digit2') followFlag(c === 'Digit1' ? 0 : 1);
+  else if (c === 'KeyF') followCenter();
   else if (c === 'KeyO') camOverview();
   else if (c === 'KeyP' || (c === 'Space' && !ctl.ship)) opt.paused = !opt.paused;        // 操作中空白鍵是主炮
   else if (c === 'BracketLeft' || c === 'Minus') opt.tsIdx = Math.max(0, opt.tsIdx - 1);
   else if (c === 'BracketRight' || c === 'Equal') opt.tsIdx = Math.min(TSCALE.length - 1, opt.tsIdx + 1);
-  else if (c === 'KeyH') { opt.help = !opt.help; $('help').style.display = opt.help ? '' : 'none'; }
-  else if (c === 'KeyM') { opt.map = !opt.map; $('map').style.display = opt.map ? '' : 'none'; }
+  else if (c === 'KeyH') toggleHelp();
+  else if (c === 'KeyM') toggleMap();
   else if (c === 'KeyT') opt.markers = !opt.markers;
   else if (c === 'KeyN') newBattle();
   else if (c === 'KeyV') audioToggle();
   else if (c === 'KeyB') gunCycle();
   else if (c === 'KeyU') setText(!opt.text);
-  else if (c === 'Digit3' && e.shiftKey) { opt.swap = !opt.swap; saveStereo(); hudLayout(); showHint(stereoLabel(), 3.5); }
+  else if (c === 'Digit3' && e.shiftKey) toggleSwap();
   else if (c === 'Digit3') setStereo((opt.stereo + 1) % STEREO_ZH.length);
-  else if ((c === 'Comma' || c === 'Period') && opt.stereo) { opt.depth = clamp(opt.depth + (c === 'Period' ? 1 : -1), 0, DEPTH_PCT.length - 1); saveStereo(); showHint(stereoLabel(), 2.5); }
+  else if ((c === 'Comma' || c === 'Period') && opt.stereo) stepDepth(c === 'Period' ? 1 : -1);
 });
+// 鍵盤與手把共用的動作
+function toggleCin() { if (cam.mode === 'cin') toFree(); else { ctl.ship = null; cam.mode = 'cin'; cam.target = null; cinPick(); } }
+function followFlag(i) { const F = fleets[i]; follow(F.ships[0].gone ? F.alive[0] : F.ships[0]); }
+function followCenter() { const s = pickCenter() || ships.filter(s => s.alive).sort((a, b) => ((a.px - cam.px) ** 2 + (a.py - cam.py) ** 2 + (a.pz - cam.pz) ** 2) - ((b.px - cam.px) ** 2 + (b.py - cam.py) ** 2 + (b.pz - cam.pz) ** 2))[0]; follow(s); }
+function toggleHelp() { opt.help = !opt.help; $('help').style.display = opt.help ? '' : 'none'; }
+function toggleMap() { opt.map = !opt.map; $('map').style.display = opt.map ? '' : 'none'; }
+function toggleSwap() { opt.swap = !opt.swap; saveStereo(); hudLayout(); showHint(stereoLabel(), 3.5); }
+function stepDepth(d) { opt.depth = clamp(opt.depth + d, 0, DEPTH_PCT.length - 1); saveStereo(); showHint(stereoLabel(), 2.5); }
+function stepTime(d) { opt.tsIdx = clamp(opt.tsIdx + d, 0, TSCALE.length - 1); }
+
+// ---- 遊戲手把（Gamepad API「標準配置」：Xbox、PlayStation、Switch Pro 等）----
+// 每幀輪詢一次：搖桿與扳機是類比量，直接併入鏡頭移動、戰艦轉向與推力（推一半＝半速）；按鈕在「按下的瞬間」觸發和鍵盤相同的動作。
+// 按住 Back 時進入第二層：十字鍵調立體、面板鍵切換說明／標記／雷達／音效；只短按 Back（沒有搭配其他鍵）放開時才是「全景」。
+const PB = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, BACK: 8, START: 9, LS: 10, RS: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
+const pad = { on: false, g: null, name: '', lx: 0, ly: 0, rx: 0, ry: 0, lt: 0, rt: 0, b: new Array(16).fill(false), pb: new Array(16).fill(false),
+  look: false, fire: false, boost: false, combo: false, hitT: null, hitCd: 0, salvo: false, hvPh: 0, rumT: 0 };
+function padStick(x, y) { const m = Math.hypot(x, y), dz = .16; if (m < dz) return [0, 0]; const k = Math.min(1, (m - dz) / (1 - dz)) ** 1.5 / m; return [x * k, y * k]; }   // 圓形死區＋曲線：小幅推動更細膩
+function padRumble(ms, strong, weak) {
+  const v = pad.g && pad.g.vibrationActuator, now = performance.now(); if (!v || !v.playEffect || now < pad.rumT) return; pad.rumT = now + ms * .6;
+  try { const p = v.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }); if (p && p.catch) p.catch(() => { }); } catch (_) { }
+}
+function padShow(on) {
+  $('keyhelp').style.display = on ? 'none' : ''; $('padhelp').style.display = on ? '' : 'none';
+  showHint(on ? `已連接遊戲手把：${pad.name}　（按住 Back＋Y 顯示／隱藏說明）` : '遊戲手把已中斷', on ? 4.5 : 3); hudT = 0;
+}
+function padPoll(dt) {
+  let list = []; try { list = navigator.getGamepads ? navigator.getGamepads() : []; } catch (_) { }
+  let g = null;
+  for (const p of list) { if (!p || !p.connected) continue; const sp = p.mapping === 'standard', sg = g && g.mapping === 'standard'; if (!g || (sp && !sg) || (sp === sg && p.timestamp > g.timestamp)) g = p; }   // 優先用標準配置、最近有動作的手把
+  if (!g) { if (pad.on) { pad.on = false; pad.g = null; pad.lx = pad.ly = pad.rx = pad.ry = pad.lt = pad.rt = 0; pad.b.fill(false); pad.pb.fill(false); pad.look = pad.fire = pad.boost = false; padShow(false); } return; }
+  pad.g = g;
+  if (!pad.on) { pad.on = true; pad.name = (g.id.replace(/\(.*?\)/g, '').replace(/[<>&"']/g, '').trim() || '手把').slice(0, 40); padShow(true); }
+  const A = g.axes, B = g.buttons, bv = i => { const b = B[i]; return b == null ? 0 : typeof b === 'object' ? b.value : +b; }, bp = i => { const b = B[i]; return b == null ? false : typeof b === 'object' ? b.pressed : b > .5; };
+  [pad.lx, pad.ly] = padStick(A[0] || 0, A[1] || 0); [pad.rx, pad.ry] = padStick(A[2] || 0, A[3] || 0);
+  pad.lt = Math.max(0, (bv(PB.LT) - .06) / .94); pad.rt = Math.max(0, (bv(PB.RT) - .06) / .94);
+  for (let i = 0; i < 16; i++) { pad.pb[i] = pad.b[i]; pad.b[i] = bp(i); }
+  const hit = i => pad.b[i] && !pad.pb[i], man = !!ctl.ship;
+  if (pad.b.some((b, i) => b && !pad.pb[i])) audioInit();
+  // 按鈕
+  if (pad.b[PB.BACK]) {
+    if (hit(PB.RIGHT)) { setStereo((opt.stereo + 1) % STEREO_ZH.length); pad.combo = true; }
+    if (hit(PB.LEFT)) { toggleSwap(); pad.combo = true; }
+    if (hit(PB.UP) || hit(PB.DOWN)) { if (opt.stereo) stepDepth(hit(PB.UP) ? 1 : -1); else showHint('先按住 Back＋→ 開啟立體，才能調整深度', 2.5); pad.combo = true; }
+    if (hit(PB.Y)) { toggleHelp(); pad.combo = true; }
+    if (hit(PB.X)) { opt.markers = !opt.markers; pad.combo = true; }
+    if (hit(PB.A)) { toggleMap(); pad.combo = true; }
+    if (hit(PB.B)) { audioToggle(); showHint(`音效：${audio.on ? '開' : '關'}`, 2); pad.combo = true; }
+  } else {
+    if (pad.pb[PB.BACK]) { if (!pad.combo) camOverview(); pad.combo = false; }           // 放開 Back：沒搭配其他鍵才算「全景」
+    if (hit(PB.START)) opt.paused = !opt.paused;
+    if (hit(PB.X)) setCtl(!ctl.ship);
+    if (hit(PB.Y)) toggleCin();
+    if (hit(PB.A) && !man) followCenter();                                          // 操作中 A 是主炮（按住，於下方 pad.fire）
+    if (hit(PB.B)) { if (man) ctl.sp = performance.now() + 300; else toFree(); }    // 操作中 B＝特殊武器
+    if (hit(PB.LB) || hit(PB.RB)) followNext(hit(PB.LB) ? -1 : 1);
+    if (hit(PB.UP) || hit(PB.DOWN)) { stepTime(hit(PB.UP) ? 1 : -1); showHint(`時間倍率 ${TSCALE[opt.tsIdx]}×`, 1.5); }
+    if (hit(PB.LEFT) || hit(PB.RIGHT)) followFlag(hit(PB.LEFT) ? 0 : 1);
+    if (hit(PB.RS)) setText(!opt.text);
+  }
+  pad.fire = !!ctl.ship && pad.b[PB.A] && !pad.b[PB.BACK]; pad.boost = pad.b[PB.LS];
+  // 右搖桿：視角（和滑鼠拖曳同方向）；導播鏡頭中推動搖桿會切回自由巡航
+  pad.look = !!(pad.rx || pad.ry);
+  if (cam.mode === 'cin' && (pad.look || pad.lx || pad.ly || pad.lt || pad.rt)) toFree();
+  if (pad.look) {
+    if (cam.mode === 'free') { cam.yaw -= pad.rx * 2 * dt; cam.pitch = clamp(cam.pitch - pad.ry * 1.6 * dt, -1.55, 1.55); }
+    else { cam.oyaw -= pad.rx * 2.4 * dt; cam.opitch = clamp(cam.opitch + pad.ry * 2 * dt, -1.5, 1.5); }
+  }
+  // 追蹤（非操作）時：扳機與左搖桿上下＝拉近／拉遠
+  if (cam.mode === 'follow' && !ctl.ship && cam.target) { const z = (pad.lt - pad.rt + pad.ly) * 1.6 * dt; if (z) cam.dist = clamp(cam.dist * Math.exp(z), cam.target.radius * 1.6, 8000); }
+  // 震動回饋：自己操作的戰艦主炮齊射、重型武器發射、受到攻擊
+  const s = ctl.ship;
+  if (s && s.alive) {
+    if (pad.hvPh === 1 && s.hvPh !== 1 && (s.hvPh === 2 || s.hvCd > 3)) padRumble(600, 1, .6);   // 蓄能結束且真的發射了（巨砲直接射出、光矛進入照射；放棄蓄能不算）
+    else if (s.salvoLeft > 0 && !pad.salvo) padRumble(110, .5, .25);
+    else if (pad.hitT !== null && s.lastHit > pad.hitT && performance.now() > pad.hitCd) { padRumble(140, .25, .6); pad.hitCd = performance.now() + 700; }   // 受攻擊：最多每 0.7 秒震一次
+    pad.salvo = s.salvoLeft > 0; pad.hvPh = s.hvPh; pad.hitT = s.lastHit;
+  } else { pad.salvo = false; pad.hvPh = 0; pad.hitT = null; }
+}
 
 // ---- 每幀填入 instance 資料 ----
 function putInst(g, px, py, pz, sc, qx, qy, qz, qw, a, b, c, d) { if (g.n >= g.cap) return; const o = g.n * 12, I = g.inst; I[o] = px; I[o + 1] = py; I[o + 2] = pz; I[o + 3] = sc; I[o + 4] = qx; I[o + 5] = qy; I[o + 6] = qz; I[o + 7] = qw; I[o + 8] = a; I[o + 9] = b; I[o + 10] = c; I[o + 11] = d; g.n++; }
@@ -2571,7 +2665,7 @@ function hudUpdate() {
   else st = (d > 2300 ? '兩軍接近中' : d > 900 ? '砲戰中' : '近距離混戰') + `・距離 ${(d / 100).toFixed(1)} 千公里`;
   $('status').textContent = st;
   const modeZh = { free: '自由巡航', follow: '追蹤', cin: '導播鏡頭' }[cam.mode];
-  $('info').innerHTML = `FPS ${stat.fps.toFixed(0)}（最低 ${stat.minFps.toFixed(0)}）<br>解析度 ${canvas.width}×${canvas.height}${rt.msaa ? ' MSAA' : ''}${rt.hdr ? ' HDR' : ''}<br>時間倍率 ${TSCALE[opt.tsIdx]}×　鏡頭：${modeZh}<br>巡航速度 ${cam.speed.toFixed(0)}　三角形 ${(MESH.tris / 1000).toFixed(0)}k<br>粒子 ${PT.n}　光束 ${beams.length + bolts.length}　飛彈 ${missiles.length}<br>戰局編號 ${battle.seed}　戰場：${field.desc}　音效：${audioLabel()}　主炮音色：${GUN_SND[opt.gun][0]}${opt.stereo ? `<br>立體：${STEREO_ZH[opt.stereo]}${opt.swap ? '・對調' : ''}　深度 ${opt.depth + 1}　注視距離 ${stereo.D.toFixed(0)}` : ''}`;
+  $('info').innerHTML = `FPS ${stat.fps.toFixed(0)}（最低 ${stat.minFps.toFixed(0)}）<br>解析度 ${canvas.width}×${canvas.height}${rt.msaa ? ' MSAA' : ''}${rt.hdr ? ' HDR' : ''}<br>時間倍率 ${TSCALE[opt.tsIdx]}×　鏡頭：${modeZh}<br>巡航速度 ${cam.speed.toFixed(0)}　三角形 ${(MESH.tris / 1000).toFixed(0)}k<br>粒子 ${PT.n}　光束 ${beams.length + bolts.length}　飛彈 ${missiles.length}<br>戰局編號 ${battle.seed}　戰場：${field.desc}　音效：${audioLabel()}　主炮音色：${GUN_SND[opt.gun][0]}${opt.stereo ? `<br>立體：${STEREO_ZH[opt.stereo]}${opt.swap ? '・對調' : ''}　深度 ${opt.depth + 1}　注視距離 ${stereo.D.toFixed(0)}` : ''}${pad.on ? `<br>手把：${pad.name}` : ''}`;
   if (evDirty) { evDirty = false; $('feed').innerHTML = events.slice(-9).map(e => `<div class="${e.team < 0 ? 'tn' : 't' + e.team}">[${fmtT(e.t)}] ${e.text}</div>`).join(''); }
   const fp = $('follow'), T = cam.mode === 'follow' ? cam.target : (cam.mode === 'cin' && cam.cin.type !== 2 ? cam.cin.sub : null);
   if (T && T.kind !== 2) {
@@ -2582,6 +2676,7 @@ function hudUpdate() {
       if (mc) {
         const sn = T.hv ? (T.team ? '聚能光矛' : '艦首巨砲') : T.S.mis ? '飛彈' : '', sc = T.hv ? (T.hvPh ? '發射中' : T.hvCd > 0 ? `${T.hvCd.toFixed(0)} 秒` : '就緒') : T.S.mis ? (T.misLeft > 0 ? '發射中' : T.misCd > 0 ? `${T.misCd.toFixed(0)} 秒` : '就緒') : '';
         h += `<br><span class="k">W</span><span class="k">S</span> 推進　<span class="k">A</span><span class="k">D</span> 轉向　<span class="k">Q</span><span class="k">E</span> 俯仰　<span class="k">G</span> 交還電腦<br>` + (T.S.main ? `<span class="k">空白鍵</span> 主炮（${T.salvoLeft > 0 ? '射擊中' : T.mainCd > 0 ? '裝填' : '就緒'}）　` : '') + (sn ? `<span class="k">F</span> ${sn}（${sc}）` : '');
+        if (pad.on) h += `<br>手把：左搖桿 轉向　<span class="k">RT</span><span class="k">LT</span> 推進／逆噴　` + (T.S.main ? '<span class="k">A</span> 主炮　' : '') + (sn ? `<span class="k">B</span> ${sn}　` : '') + '<span class="k">X</span> 交還';
       }
       fp.innerHTML = h;
     }
@@ -2619,6 +2714,7 @@ function frame(now) {
   stat.acc += raw; stat.cnt++;
   if (stat.acc >= .5) { stat.fps = stat.cnt / stat.acc; stat.acc = 0; stat.cnt = 0; let mx = 0; for (const v of stat.ft) if (v > mx) mx = v; stat.minFps = 1 / Math.max(mx, 1e-3); }
   const t0 = performance.now();
+  padPoll(rdt);
   if (!opt.paused) {
     const sdt = rdt * TSCALE[opt.tsIdx], n = Math.max(1, Math.ceil(sdt / (1 / 40))), h = sdt / n;
     for (let i = 0; i < n; i++) simStep(h);
@@ -2652,7 +2748,7 @@ window.__sw = {
   ff(sec) { audio.skip = true; const n = Math.ceil(sec * 30); for (let i = 0; i < n && !battle.over; i++) simStep(1 / 30); audio.skip = false; return this.state; },
   run(seed, maxT) { audio.skip = true; initBattle(seed); const t0 = performance.now(); while (!battle.over && simTime < (maxT || 1200)) simStep(1 / 30); audio.skip = false; const s = this.state; s.ms = performance.now() - t0; return s; },
   audio, SFX, aNoiseBuf, simStats, hullTex, GUN_SND, playSfx,
-  newBattle, cam, opt, follow, cinPick, stereo, setStereo, pickShip, pickCenter, render, hudLayout, get fleets() { return fleets; }, get ships() { return ships; }, get fightersArr() { return fighters; }, meshInfo: () => MESH.all.map(g => g.nv / 3),
+  newBattle, cam, opt, follow, cinPick, stereo, setStereo, pad, padPoll, pickShip, pickCenter, render, hudLayout, get fleets() { return fleets; }, get ships() { return ships; }, get fightersArr() { return fighters; }, meshInfo: () => MESH.all.map(g => g.nv / 3),
 };
 try { resize(); newBattle(); try { if (localStorage.getItem('starwar.text') === '0') setText(false); } catch (_) { } loadStereo(); requestAnimationFrame(frame); } catch (e) { const el = $('err'); el.style.display = 'flex'; el.textContent = '初始化失敗：' + e.message; throw e; }
 </script>
