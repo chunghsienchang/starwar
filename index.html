@@ -44,6 +44,8 @@
   #follow .btn.on{background:rgba(255,200,90,.28);border-color:#ffd98a;color:#ffe9b0}
   #follow .k{display:inline-block;min-width:1.2em;padding:0 5px;margin:0 1px;border:1px solid rgba(160,200,255,.45);border-radius:3px;font-family:ui-monospace,Menlo,monospace;font-size:11px;background:rgba(40,70,120,.35);text-align:center}
   #map{position:absolute;right:12px;bottom:12px;width:200px;height:200px;background:rgba(4,8,18,.6);border:1px solid rgba(120,170,255,.3);border-radius:4px}
+  /* 艦橋模式且控制台螢幕在視野內：追蹤面板與雷達改由控制台上的螢幕顯示 */
+  #hud.brc #follow,#hud.brc #map,#hud2.brc #follow,#hud2.brc #map,#hud.brc:not(.brh) #help,#hud2.brc:not(.brh) #help{display:none!important}
   #banner{position:absolute;left:0;right:0;top:27%;text-align:center;opacity:0;transition:opacity .8s}
   #banner .b1{font-size:44px;letter-spacing:14px;font-weight:700;color:#fff;text-shadow:0 0 24px rgba(120,180,255,.9),0 0 4px #000}
   #banner .b2{font-size:16px;letter-spacing:4px;margin-top:12px;color:#d8e6ff}
@@ -67,6 +69,8 @@
   #tboost{position:absolute;left:28px;bottom:192px;width:96px;height:44px}
   #tact{position:absolute;right:28px;bottom:28px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
   #tmb{width:112px;height:44px}
+  #tact .trow{display:flex;gap:10px}
+  #tbr{width:84px;height:44px}
   #tobs{grid-template-columns:repeat(2,84px);gap:10px}
   #tobs .tb{height:58px}
   #tman{align-items:flex-end;gap:10px}
@@ -109,6 +113,7 @@
     <span class="k">E</span>/<span class="k">Q</span> 上升／下降　<span class="k">Shift</span> 加速<br>
     點擊戰艦：追蹤　<span class="k">Tab</span> 下一艘　<span class="k">1</span>/<span class="k">2</span> 兩軍旗艦　<span class="k">Esc</span> 自由巡航<br>
     <span class="k">G</span> 親自操作追蹤中的戰艦（再按一次交還電腦）<br>
+    <span class="k">I</span> 艦橋：以艦長的角度觀戰（拖曳轉頭、滾輪望遠、點戰艦注視）<br>
     <span class="k">C</span> 導播鏡頭　<span class="k">O</span> 全景　<span class="k">P</span> 暫停　<span class="k">[</span><span class="k">]</span> 時間倍率<br>
     <span class="k">T</span> 戰術標記　<span class="k">M</span> 雷達　<span class="k">V</span> 音效　<span class="k">B</span> 主炮音色<br>
     <span class="k">H</span> 說明　<span class="k">U</span> 隱藏資訊　<span class="k">N</span> 重新開戰<br>
@@ -119,11 +124,11 @@
     按下左搖桿 加速　<span class="k">A</span> 追蹤畫面中央的戰艦　<span class="k">B</span> 自由巡航<br>
     <span class="k">X</span> 親自操作／交還電腦　<span class="k">Y</span> 導播鏡頭　<span class="k">LB</span>/<span class="k">RB</span> 上／下一艘<br>
     十字鍵 <span class="k">↑</span><span class="k">↓</span> 時間倍率　<span class="k">←</span><span class="k">→</span> 兩軍旗艦　<span class="k">Start</span> 暫停<br>
-    <span class="k">Back</span> 全景　按下右搖桿 隱藏資訊<br>
+    <span class="k">Back</span> 全景　按下右搖桿 艦橋（艦長視角）<br>
     <b>操作戰艦時</b>：左搖桿 轉向　<span class="k">RT</span> 推進　<span class="k">LT</span> 逆噴<br>
     <span class="k">A</span> 主炮（按住）　<span class="k">B</span> 特殊武器　右搖桿 環視<br>
     <b>按住 Back＋</b>：<span class="k">→</span> 立體　<span class="k">←</span> 左右對調　<span class="k">↑</span><span class="k">↓</span> 深度<br>
-    <span class="k">Y</span> 說明　<span class="k">X</span> 戰術標記　<span class="k">A</span> 雷達　<span class="k">B</span> 音效
+    <span class="k">Y</span> 說明　<span class="k">X</span> 戰術標記　<span class="k">A</span> 雷達　<span class="k">B</span> 音效　按下右搖桿 隱藏資訊
   </div></div>
   <div id="follow"></div>
   <canvas id="map" width="400" height="400"></canvas>
@@ -135,7 +140,7 @@
   <div id="tjoy"><div id="tknob"></div></div>
   <div id="tud"><div class="tb" data-hold="up" id="tup">▲<small>上升</small></div><div class="tb" data-hold="down" id="tdn">▼<small>下降</small></div></div>
   <div id="tact">
-    <div class="tb" data-act="menu" id="tmb">☰ 選單</div>
+    <div class="trow"><div class="tb" data-act="bridge" id="tbr">艦橋<small>艦長視角</small></div><div class="tb" data-act="menu" id="tmb">☰ 選單</div></div>
     <div id="tobs"><div class="tb" data-act="fc">追蹤<small>中央戰艦</small></div><div class="tb" data-act="ctl">操作<small>親自駕駛</small></div><div class="tb" data-act="cin">導播<small>自動運鏡</small></div><div class="tb" data-act="free">自由<small>巡航</small></div></div>
     <div id="tman"><div class="tcol"><div class="tb" data-act="sp" id="tsp">特殊</div><div class="tb" data-act="ctl">交還<small>電腦</small></div></div><div class="tb" data-hold="fire" id="tfire">主炮<small>按住開火</small></div></div>
   </div>
@@ -144,7 +149,8 @@
     <div class="doc">・點一下戰艦：追蹤　・單指拖曳空白處：轉動視角（追蹤時環繞目標）<br>
     ・雙指開合：拉近／拉遠（自由巡航時前進／後退）<br>
     ・左下搖桿：移動（操作戰艦時轉向）　・加速：自由巡航 4 倍速<br>
-    ・▲▼：上升／下降（追蹤時拉近／拉遠，操作戰艦時推進／逆噴）</div>
+    ・▲▼：上升／下降（追蹤時拉近／拉遠，操作戰艦時推進／逆噴）<br>
+    ・艦橋：以艦長的角度觀戰（拖曳轉頭、雙指望遠、點戰艦注視、點空白處視線回正；本艦狀態與雷達在控制台螢幕上，螢幕上的按鈕可親自操作或離開）</div>
     <div id="tmg"></div>
   </div></div>
 </div>
@@ -286,44 +292,57 @@ float fbm(vec3 p){ float a=.5,s=0.; for(int i=0;i<6;i++){ s+=a*vn(p); p=p*2.03+v
 const VS_SHIP = `#version 300 es
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec4 aCol;
 layout(location=3) in vec4 iPS; layout(location=4) in vec4 iQ; layout(location=5) in vec4 iPar;
-uniform mat4 uVP;
+uniform mat4 uVP; uniform vec3 uCam; uniform float uHideR;
 out vec3 vW; out vec3 vL; out vec3 vLN; out vec4 vCol; out vec4 vPar; flat out vec4 vQ;
 vec3 qrot(vec4 q, vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }
-void main(){ vec3 w=qrot(iQ,aPos*iPS.w)+iPS.xyz; vW=w; vL=aPos; vLN=aNor; vCol=aCol; vPar=iPar; vQ=iQ; gl_Position=uVP*vec4(w,1.); }`;
+void main(){ vec3 w=qrot(iQ,aPos*iPS.w)+iPS.xyz; vW=w; vL=aPos; vLN=aNor; vCol=aCol; vPar=iPar; vQ=iQ; gl_Position=uVP*vec4(w,1.);
+  if(aCol.a>4.5&&aCol.a<5.5&&distance(w,uCam)<uHideR) gl_Position=vec4(0.); }`;   // 艦橋模式：眼睛身後的自艦艦橋玻璃收成退化三角形（不畫）
 // 船殼：烘焙貼圖（反照率/光澤/舷窗/法線，兩層尺度）+ 法線貼圖打光 + 星雲環境反射 + 風化 + 損傷
 const FS_SHIP = `#version 300 es
 precision highp float;
 in vec3 vW; in vec3 vL; in vec3 vLN; in vec4 vCol; in vec4 vPar; flat in vec4 vQ;
-uniform vec3 uCam,uSun,uSunCol,uAmb,uFill,uLamp,uPlCol; uniform vec4 uPl; uniform float uPanel;
+uniform vec3 uCam,uSun,uSunCol,uAmb,uFill,uLamp,uPlCol; uniform vec4 uPl; uniform float uPanel,uTime,uCutJ;
 uniform sampler2D uHA,uHN; uniform samplerCube uCube;
+uniform vec4 uLP[16],uLC[16]; uniform int uLN;                      // 動態點光源（爆炸、炮口閃光、命中）：位置＋照明半徑、顏色×強度
 out vec4 o;
 ${GLSL_NOISE}
 vec3 qrot(vec4 q, vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }
 void main(){
+  vec4 P=vPar;
+#ifdef WRECK
+  // 斷成兩截的殘骸：vPar.x＝斷面位置（模型 z）、vPar.y＝保留側×(1＋餘溫)；斷面以雜訊扭曲成撕裂的鋸齒狀
+  float side=sign(vPar.y), heat=abs(vPar.y)-1.;
+  float jag=(vn(vec3(vL.xy*1.2/uCutJ,vPar.w*13.))-.5)*uCutJ*1.6+(vn(vec3(vL.xy*4./uCutJ,vPar.w*7.))-.5)*uCutJ*.35;
+  float cutd=(vL.z-vPar.x)*side+jag;
+  if(cutd<0.) discard;
+  P=vec4(0.,0.,vPar.z,vPar.w);
+#endif
   vec3 Nl=normalize(vLN); if(!gl_FrontFacing) Nl=-Nl;
   vec3 V=normalize(uCam-vW);
-  float mat=vCol.a; vec3 base=vCol.rgb; vec3 emis=vec3(0.); float gloss=.3; float dmg=vPar.z;
+  float mat=vCol.a; vec3 base=vCol.rgb; vec3 emis=vec3(0.); float gloss=.3; float dmg=P.z;
   vec3 an=abs(Nl); vec2 uv; vec3 T,B;
   if(an.x>an.y&&an.x>an.z){ uv=vL.zy; T=vec3(0.,0.,1.); B=vec3(0.,1.,0.); }
   else if(an.y>an.z){ uv=vL.zx; T=vec3(0.,0.,1.); B=vec3(1.,0.,0.); }
   else { uv=vL.xy; T=vec3(1.,0.,0.); B=vec3(0.,1.,0.); }
   float k=(mat<.5||(mat>3.5&&mat<4.5))?1.:((mat<1.5)?.55:0.);
   if(k>0.){
-    vec2 tu=uv*vec2(.5,1.)*uPanel*.125+vPar.w*vec2(7.31,3.17);
+    vec2 tu=uv*vec2(.5,1.)*uPanel*.125+P.w*vec2(7.31,3.17);
     vec4 A=texture(uHA,tu), Nn=texture(uHN,tu);
     vec2 tu2=tu*4.+vec2(.37,.61); vec4 A2=texture(uHA,tu2), N2=texture(uHN,tu2);
     base*=mix(1.,A.r*1.55,k)*mix(1.,A2.r*1.55,.5*k);
     vec2 nxy=((Nn.xy*2.-1.)+(N2.xy*2.-1.)*.7)*k*1.25;
     Nl=normalize(Nl+T*nxy.x+B*nxy.y);
     gloss=mix(gloss,A.g,k)*(.65+.7*A2.g);
-    base*=.88+.24*vn(vL*uPanel*.16+vPar.w*31.);                      // 風化色差
+    base*=.88+.24*vn(vL*uPanel*.16+P.w*31.);                      // 風化色差
     base*=1.-.5*(1.-smoothstep(-.5,-.34,vL.z*uPanel*.06));           // 艦艉引擎燻黑
-    if(mat<.5){ float cl=smoothstep(.46,.66,vn(vL*uPanel*.2+vPar.w*9.)); emis+=uLamp*(A.b*1.3+A2.b*.35)*cl*(1.-smoothstep(0.,.5,dmg)); }
+    if(mat<.5){ float cl=smoothstep(.46,.66,vn(vL*uPanel*.2+P.w*9.)), sec=floor(vL.z*uPanel*.5);
+      float fk=mix(1.,step(.3,h2(vec2(floor(uTime*(5.+3.*h2(vec2(sec,P.w)))+P.w*50.),sec+P.w*91.))),smoothstep(.12,.3,dmg));   // 受損的艦：各區段的燈光斷續閃爍
+      emis+=uLamp*(A.b*1.3+A2.b*.35)*cl*(1.-smoothstep(0.,.5,dmg))*fk; }
   }
   if(mat>.5&&mat<1.5) gloss+=.25;
   float rock=step(5.5,mat);
-  if(rock>.5){                                                       // 小行星／冰塊：程序化岩石表面（vPar.x：0=岩石 1=冰）
-    vec3 q=vL*3.1+vPar.w*37.; float n1=fbm(q), ice=clamp(vPar.x,0.,1.), e=.035;
+  if(rock>.5){                                                       // 小行星／冰塊：程序化岩石表面（P.x：0=岩石 1=冰）
+    vec3 q=vL*3.1+P.w*37.; float n1=fbm(q), ice=clamp(P.x,0.,1.), e=.035;
     vec3 g=vec3(fbm(q+vec3(e,0.,0.))-n1,fbm(q+vec3(0.,e,0.))-n1,fbm(q+vec3(0.,0.,e))-n1)/e;
     Nl=normalize(Nl-(g-Nl*dot(g,Nl))*mix(1.1,.6,ice));                                    // 細部凹凸
     float cr=smoothstep(.48,.68,vn(q*1.7+11.)), vein=smoothstep(.05,0.,abs(vn(q*3.3+5.)-.5));   // 暗色斑塊／冰的裂紋
@@ -340,20 +359,36 @@ void main(){
   vec3 H=normalize(uSun+V);
   col+=uSunCol*pow(max(dot(N,H),0.),mix(10.,110.,gloss))*(.08+gloss*1.2)*nl;
   col+=pI*pow(max(dot(N,normalize(Lp+V)),0.),mix(5.,45.,gloss))*(.05+gloss*.7)*nlp;
-  float lit=(mat>1.5&&mat<3.5)?0.:1.; if(rock>.5) lit=clamp(vPar.x,0.,1.)*.45;
+  float lit=(mat>1.5&&mat<3.5)?0.:1.; if(rock>.5) lit=clamp(P.x,0.,1.)*.45;
   vec3 ev=texture(uCube,reflect(-V,N)).rgb; ev*=ev;
   col+=ev*((.04+.96*pow(1.-nv,5.))*1.6+gloss*.35)*lit;
   col+=uFill*pow(1.-nv,3.)*.5;
-  if(mat>1.5&&mat<2.5){ emis+=base*4.; }
-  else if(mat>2.5&&mat<3.5){ emis+=base*(.25+5.5*vPar.x)+vec3(1.)*vPar.x*vPar.x*1.5; col*=.2; }
-  else if(mat>4.5&&mat<5.5){ col*=.35; emis+=base*1.3*(1.-smoothstep(0.,.5,dmg)); }
-  if(dmg>.001){
-    float n=vn(vL*uPanel*.55+vPar.w*17.); float th=1.-dmg*.85;
-    float ch=smoothstep(th-.12,th+.02,n); col*=mix(1.,.10,ch); emis*=1.-ch;
-    float ed=(n-th)/.02; emis+=vec3(2.4,.65,.10)*exp(-ed*ed)*smoothstep(0.,.15,dmg)*(.35+dmg);
+  vec3 dld=vec3(0.), dls=vec3(0.);
+  for(int i=0;i<16;i++){                                             // 動態點光源：反平方衰減，照明半徑外為 0
+    if(i>=uLN) break;
+    vec3 Ld=uLP[i].xyz-vW; float d2=dot(Ld,Ld), r2=uLP[i].w*uLP[i].w; if(d2>=r2) continue;
+    float w=1.-d2/r2; w*=w/(1.+d2*30./r2); Ld*=inversesqrt(d2); float nd=dot(N,Ld); if(nd<=0.) continue;
+    vec3 lc=uLC[i].rgb*w; dld+=lc*nd; dls+=lc*pow(max(dot(N,normalize(Ld+V)),0.),mix(8.,70.,gloss))*(.04+gloss*.6)*lit;
   }
-  if(vPar.x<-.5){ emis=vec3(0.); col*=.5; }                           // 舊戰場的殘骸：沒有燈光、引擎與餘燼
-  emis+=vec3(1.,.8,.55)*vPar.y*.6;
+  { float k=1./(1.+dot(dld,vec3(.3,.5,.2))*.4); col+=(base*dld+dls)*k; }   // 多個光源疊加時柔和飽和，不會整艘過曝
+  if(mat>1.5&&mat<2.5){ emis+=base*4.; }
+  else if(mat>2.5&&mat<3.5){ emis+=base*(.25+5.5*P.x)+vec3(1.)*P.x*P.x*1.5; col*=.2; }
+  else if(mat>4.5&&mat<5.5){ col*=.35; emis+=base*1.3*(1.-smoothstep(0.,.5,dmg)); }
+  vec3 emb=vec3(0.);
+  if(dmg>.001){                                                      // 損傷：不規則的燒焦斑塊（兩層雜訊），邊緣是斷斷續續的餘燼，焦黑區內零星暗紅
+    vec3 q=vL*uPanel*1.1+P.w*17.; float n=.62*vn(q)+.38*vn(q*2.7+3.1), th=1.-dmg*.85;
+    float ch=smoothstep(th-.1,th+.02,n); col*=mix(1.,.12,ch); emis*=1.-ch;
+    float ed=(n-th)/.014, brk=smoothstep(.42,.72,vn(q*5.3+7.7));
+    emb=vec3(1.7,.45,.08)*exp(-ed*ed)*brk*smoothstep(0.,.15,dmg)*(.3+dmg)+vec3(.45,.08,.015)*ch*smoothstep(.74,.9,vn(q*9.+1.3))*dmg; emis+=emb;
+  }
+  if(P.x<-.5){ emis=vec3(0.); col*=.5; }                           // 舊戰場的殘骸：沒有燈光、引擎與餘燼
+  emis+=vec3(1.,.8,.55)*P.y*.12;                                       // 中彈時整艘微亮一下（彈著點本身另有火花與局部照明）
+#ifdef WRECK
+  // 燈光全滅；燒焦的裂痕與斷面依餘溫發出暗紅到橘黃的光；從斷面看進去的艦體內側很暗
+  if(!gl_FrontFacing) col*=.3;
+  float cg=1.-smoothstep(0.,uCutJ*.12,cutd), fl=.6+.8*vn(vL*.6+vec3(0.,0.,uTime*.7)), pt=smoothstep(.32,.62,vn(vL*14./uCutJ+vPar.w*5.));   // 斷口熔融的邊緣（斷續、閃動）
+  emis=emb*heat*.8+vec3(2.,.6,.14)*cg*cg*heat*fl*pt+vec3(.7,.18,.04)*(1.-smoothstep(0.,uCutJ*.5,cutd))*heat*heat*.25; col*=.6;
+#endif
   o=vec4(col+emis,1.);
 }`;
 // 船殼貼圖烘焙（可無縫拼接）：階層式裝甲板、格柵、艙蓋、管線、舷窗列、鉚釘、污漬；uMode 0=反照率/光澤/舷窗 1=法線/高度
@@ -554,6 +589,20 @@ void main(){ vec2 uv=vUV*.5+.5; vec3 c=texture(uScene,uv).rgb+texture(uBloom,uv)
   vec2 q=vUV; if(uSplit>.5) q.x=fract(uv.x*2.)*2.-1.; c*=1.-dot(q,q)*.11;
   c+=(h2(gl_FragCoord.xy+fract(uTime)*91.)-.5)/255.;
   o=vec4(c,1.); }`;
+// 艦橋控制台螢幕：圖集貼圖（sRGB→線性、自發光），四周一圈深色邊框（aQ＝螢幕內 0..1 座標，aR＝圖集區塊，aB＝邊框寬）
+const VS_CON = `#version 300 es
+layout(location=0) in vec3 aPos; layout(location=1) in vec2 aQ; layout(location=2) in vec4 aR; layout(location=3) in vec2 aB;
+uniform mat4 uVP; out vec2 vQ; flat out vec4 vR; flat out vec2 vB;
+void main(){ vQ=aQ; vR=aR; vB=aB; gl_Position=uVP*vec4(aPos,1.); }`;
+const FS_CON = `#version 300 es
+precision highp float; in vec2 vQ; flat in vec4 vR; flat in vec2 vB; uniform sampler2D uTex; uniform float uGain; out vec4 o;
+void main(){
+  if(vB.x<0.){ o=vec4(.016,.017,.02,1.); return; }                  // 立柱
+  vec2 s=(vQ-vB)/(1.-2.*vB);
+  if(min(s.x,s.y)<0.||max(s.x,s.y)>1.){ vec2 e=min(vQ,1.-vQ)/vB; o=vec4(vec3(.018,.02,.024)*(.55+.45*min(e.x,e.y)),1.); return; }
+  vec3 c=texture(uTex,mix(vR.xy,vR.zw,vec2(s.x,1.-s.y))).rgb;
+  o=vec4(pow(c,vec3(2.2))*uGain+vec3(.002,.004,.007),1.);
+}`;
 
 // ============================ 3. 程序化模型 ============================
 // 頂點格式：pos(3) normal(3) color(3) mat(1)
@@ -700,6 +749,7 @@ function buildEmpire(cls) {
   m.box([0, H * .5, -L * .08], [W * .17, H * .11, L * .24], C.hull2, 0, { f: [.45, .5] });
   m.box([0, H * .5 + H * .24, -L * .2], [W * .13, H * .2, L * .065], C.hull, 0, { f: [.7, .75] });
   m.box([0, H * .5 + H * .33, -L * .2 + L * .062], [W * .07, H * .04, L * .006], C.glass, 5);
+  m.meta.bridge = [0, H * .83, -L * .128];                                // 艦橋模式的眼睛位置：艦橋玻璃正前方
   m.cyl([0, H * .9, -L * .22], [0, H * 1.4, -L * .245], W * .014, W * .006, 5, C.dark, 1);
   m.box([0, H * 1.41, -L * .245], [W * .012, W * .012, W * .012], C.lamp, 2);
   // 腹鰭龍骨
@@ -725,12 +775,16 @@ function buildEmpire(cls) {
     for (let j = 0; j < 4; j++) m.box([sx * W * .512, 0, L * (-.13 + j * .1)], [W * .004, H * .11, L * .035], C.lamp, 2);
     m.meta.hangars.push([sx * W * .56, 0, L * .02]);
   }
-  // 副炮塔（艦背／艦腹）
-  for (let i = 0; i < P.tur; i++) {
-    const z = L * (.14 - i * (.42 / Math.max(1, P.tur))), s = Math.max(.8, W * .1);
-    m.turret(0, H * .61, z, s, 1, C.hull, C.dark);
-    m.turret(i % 2 ? W * .22 : -W * .22, -H * .44, z + L * .03, s, -1, C.hull, C.dark);
+  // 副炮塔（艦背／艦腹）。艦背炮塔避開艦橋：炮管迴轉半徑內不能碰到艦橋室（艦橋模式時炮管才不會掃進艦橋裡），
+  // 放不下的移到艦橋塔後方（炮管朝前時不碰到塔的後壁），艦體表面不夠高的地方加炮座台
+  const s = Math.max(.8, W * .1), hTop = (z, x) => { let i = 0; while (i < secs.length - 2 && secs[i + 1].z < z) i++; const a = secs[i], b = secs[i + 1], t = clamp((z - a.z) / (b.z - a.z), 0, 1), w = a.w + (b.w - a.w) * t, h = a.h + (b.h - a.h) * t; return .5 * h * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(2 * x / w), e)), 1 / e); };
+  const DT = [[[0, .14], [0, .0775], [0, .015], [0, -.0475], [0, -.31, 1]], [[0, .14], [0, 0], [0, -.305, 1]], [[0, .14], [0, -.05]], [[0, .14]], [[0, .14], [0, .02], [-.17, -.335, 1], [.17, -.335, 1]]][cls];
+  for (const [xk, zk, aft] of DT) {
+    const x = xk * W, z = zk * L;
+    if (aft) m.cyl([x, hTop(z, x) - s * .3, z], [x, H * .61 + .01, z], .78 * s, .74 * s, 8, C.hull2, 4);   // 炮座台
+    m.turret(x, H * .61, z, s, 1, C.hull, C.dark);
   }
+  for (let i = 0; i < P.tur; i++) { const z = L * (.14 - i * (.42 / Math.max(1, P.tur))); m.turret(i % 2 ? W * .22 : -W * .22, -H * .44, z + L * .03, s, -1, C.hull, C.dark); }
   // 舷側炮列（旗艦／戰列艦／巡洋艦）：兩舷各一排炮門；meta.broad=[左舷[], 右舷[]]，每門為炮口位置 [x,y,z,舷側方向]，由艦艏排到艦艉
   if (cls < 3) {
     const nb = [7, 6, 4][cls], rows = cls === 0 ? [H * .15, -H * .15] : [0], br = Math.max(.3, W * .022), bl = W * .06; m.meta.broad = [[], []];
@@ -777,6 +831,7 @@ function buildFed(cls) {
   m.box([0, H * .5 + H * .11, -L * .12], [W * .32, H * .12, L * .11], C.hull, 0, { f: [.85, .8], b: [.9, .9] });
   m.box([0, H * .5 + H * .30, -L * .14], [W * .2, H * .08, L * .06], C.hull2, 0, { f: [.8, .8] });
   m.box([0, H * .5 + H * .31, -L * .14 + L * .057], [W * .13, H * .03, L * .005], C.glass, 5);
+  m.meta.bridge = [0, H * .81, -L * .074];                                // 艦橋模式的眼睛位置：艦橋玻璃正前方
   for (const sx of [-1, 1]) m.cyl([sx * W * .13, H * .85, -L * .19], [sx * W * .13, H * 1.4, -L * .2], W * .012, W * .005, 5, C.dark, 1);
   m.cyl([0, H * .88, -L * .1], [0, H * 1.02, -L * .08], W * .03, W * .11, 8, C.hull2, 4);
   m.box([-W * .13, H * 1.41, -L * .2], [W * .012, W * .012, W * .012], C.lamp, 2);
@@ -809,6 +864,37 @@ function buildFed(cls) {
   m.meta.bow = L * .54;
   m.greeble(secs, e, Math.floor(40 + L * 1.1), R, [C.hull2, C.hull, C.dark], L * .012);
   return m.finish(L);
+}
+
+// ---- 艦橋窗框（艦橋模式）：以艦長的眼睛為原點、艦長 L＝100 的尺寸建模，繪製時依實際艦長縮放並跟著戰艦移動、轉向 ----
+// 前方弧形觀景窗：窗框立柱（±36°、±72°、±109°）、窗楣、天花板、窗台（上有儀表燈）、兩側艙壁、下方控制台。座標：+z＝艦艏、+y＝上、畫面右方＝-x
+function buildBridgeFrame(team) {
+  const m = new MB(), R = 3, yS = -1.0, yH = 1.25, yc = (yS + yH) / 2, hh = (yH - yS) / 2;
+  const C = team ? { m: [.055, .06, .068], p: [.15, .16, .17], l: [.35, .75, 1], a: [1, .62, .25] } : { m: [.062, .058, .055], p: [.16, .15, .14], l: [1, .58, .28], a: [.9, .25, .15] };
+  const at = (th, r) => [-Math.sin(th) * r, Math.cos(th) * r];
+  const piece = (th, r, y, h, col, mat) => { const p = at(th, r); m.xf = makeXf([p[0], y, p[1]], [0, -th, 0]); m.box([0, 0, 0], h, col, mat); };   // 局部 z 軸朝向角度 th 的徑向
+  const seg = (a0, a1, y, hy, r0, r1, col, mat) => { const md = (a0 + a1) / 2, hf = (a1 - a0) / 2; piece(md, (r0 + r1) / 2 * Math.cos(hf), y, [r1 * Math.sin(hf) + .03, hy, (r1 - r0) / 2], col, mat); };
+  const E = [-1.9, -1.25, -.62, .62, 1.25, 1.9];
+  for (const th of E) piece(th, R + .05, yc, [.06, hh + .05, .11], C.m, 1);                                 // 窗框立柱
+  for (let i = 0; i < E.length - 1; i++) {
+    const a0 = E[i], a1 = E[i + 1];
+    seg(a0, a1, yH + .18, .18, R - .14, R + .16, C.p, 4);                                                  // 窗楣
+    seg(a0, a1, yH + .42, .06, R * .6, R + .16, C.m, 1);                                                   // 天花板
+    seg(a0, a1, yS - .1, .1, R - .22, R + .12, C.p, 4);                                                    // 窗台
+    seg(a0, a1, yS - .3, .06, R * .58, R - .2, C.m, 1);                                                    // 控制台台面
+    seg(a0, a1, yS - .8, .45, R * .56, R * .6, C.p, 4);                                                    // 控制台正面
+    const n = Math.round((a1 - a0) * 6);
+    for (let j = 0; j < n; j++) { const th = a0 + (j + .5) / n * (a1 - a0); piece(th, R - .17, yS + .012, [.05, .012, .025], (j * 7 + i * 3) % 5 === 0 ? C.a : C.l, 2); }   // 窗台上的儀表燈
+    const nd = Math.max(1, Math.round((a1 - a0) * 2.6));
+    for (let j = 0; j < nd; j++) {                                                                         // 控制台上的顯示幕：深色玻璃＋幾行微光的讀數
+      const th = a0 + (j + .5) / nd * (a1 - a0), dc = (i + j) % 3 === 1 ? C.a : C.l, lc = [dc[0] * .07, dc[1] * .07, dc[2] * .07];
+      piece(th, R * .78, yS - .235, [.2, .006, .13], [.012, .014, .018], 3);
+      for (let k = 0; k < 4; k++) piece(th + (k % 2 ? .012 : -.006), R * .78 - .09 + k * .06, yS - .226, [.16 - ((i * 5 + j * 3 + k * 7) % 4) * .03, .003, .011], lc, 2);
+    }
+  }
+  for (const sx of [-1, 1]) for (const [a0, a1] of [[1.9, 2.45], [2.45, 3.05]]) seg(sx < 0 ? -a1 : a0, sx < 0 ? -a0 : a1, yc + .2, hh + .6, R, R + .16, C.m, 1);   // 兩側艙壁（延伸到背後，轉頭時不會看到自艦的艦橋外殼）
+  m.xf = null;
+  return m.finish(100);
 }
 
 // ---- 空戰艇 ----
@@ -920,9 +1006,33 @@ function updateParticles(dt) {
   }
   P.n = n;
 }
+// ---- 動態光源（爆炸、炮口閃光、命中點）：照亮附近的艦體與障礙物；每幀挑出對鏡頭影響最大的 16 個交給艦體著色器 ----
+// LT.d 每筆 12 個 float：位置 x y z、速度 vx vy vz、顏色×強度 r g b、照明半徑、剩餘壽命、總壽命
+const LMAX = 480, LT = { n: 0, d: new Float32Array(LMAX * 12) }, LSEL = { n: 0, p: new Float32Array(64), c: new Float32Array(64), s: new Float32Array(16) };
+function flashL(x, y, z, vx, vy, vz, r, g, b, rad, life) {
+  if (LT.n >= LMAX) return; const o = LT.n++ * 12, D = LT.d;
+  D[o] = x; D[o + 1] = y; D[o + 2] = z; D[o + 3] = vx; D[o + 4] = vy; D[o + 5] = vz; D[o + 6] = r; D[o + 7] = g; D[o + 8] = b; D[o + 9] = rad; D[o + 10] = life; D[o + 11] = life;
+}
+function updateLights(dt) {
+  const D = LT.d; let n = LT.n;
+  for (let i = 0; i < n; i++) {
+    const o = i * 12; if ((D[o + 10] -= dt) <= 0) { n--; if (i < n) D.copyWithin(o, n * 12, n * 12 + 12); i--; continue; }
+    D[o] += D[o + 3] * dt; D[o + 1] += D[o + 4] * dt; D[o + 2] += D[o + 5] * dt;
+  }
+  LT.n = n;
+}
+// 候選光源 → 依「強度 × 照明半徑²／(到鏡頭距離² ＋ 照明半徑²)」保留最大的 16 個（鏡頭後方、照不到畫面的略過）
+function lightCand(x, y, z, r, g, b, rad) {
+  const dx = x - cam.px, dy = y - cam.py, dz = z - cam.pz; if (dx * cam.f[0] + dy * cam.f[1] + dz * cam.f[2] < -rad) return;
+  const sc = Math.max(r, g, b) * rad * rad / (dx * dx + dy * dy + dz * dz + rad * rad), S = LSEL.s; let n = LSEL.n, i;
+  if (n === 16) { if (sc <= S[15]) return; n = 15; }
+  for (i = n; i > 0 && S[i - 1] < sc; i--) { S[i] = S[i - 1]; LSEL.p.copyWithin(i * 4, i * 4 - 4, i * 4); LSEL.c.copyWithin(i * 4, i * 4 - 4, i * 4); }
+  S[i] = sc; LSEL.p[i * 4] = x; LSEL.p[i * 4 + 1] = y; LSEL.p[i * 4 + 2] = z; LSEL.p[i * 4 + 3] = rad; LSEL.c[i * 4] = r; LSEL.c[i * 4 + 1] = g; LSEL.c[i * 4 + 2] = b; LSEL.n = n + 1;
+}
 function rdir() { let x, y, z, l; do { x = Math.random() * 2 - 1; y = Math.random() * 2 - 1; z = Math.random() * 2 - 1; l = x * x + y * y + z * z; } while (l > 1 || l < 1e-4); l = Math.sqrt(l); return [x / l, y / l, z / l]; }
 function fxExplosion(x, y, z, vx, vy, vz, size) {
   sfx('explosion', x, y, z, clamp(.3 + size / 35, 0, 1.3), clamp(size / 55, 0, 1));
+  { const k = 1.5 + Math.min(size, 60) * .05; flashL(x, y, z, vx, vy, vz, k, k * .58, k * .28, 25 + size * 12, .25 + size * .01); }   // 爆炸的閃光照亮附近的艦體
   spawnP(x, y, z, vx, vy, vz, .32 + size * .004, size * 7, size * 2.5, 3.2, 2.7, 2.0, 2, 0);
   spawnP(x, y, z, vx, vy, vz, .7 + size * .012, size * 1.2, size * 9, 1.1, .75, .45, 1, 0);
   const nf = clamp(6 + size * .5, 6, 40) | 0, ns = clamp(8 + size * .8, 8, 60) | 0;
@@ -930,8 +1040,9 @@ function fxExplosion(x, y, z, vx, vy, vz, size) {
   for (let i = 0; i < ns; i++) { const d = rdir(), sp = size * fr(1.5, 6); spawnP(x, y, z, vx + d[0] * sp, vy + d[1] * sp, vz + d[2] * sp, fr(.8, 2.4), Math.max(.5, size * .05), .2, 2.2, 1.4, .6, 0, 1); }
 }
 function fxHit(x, y, z, vx, vy, vz, team, shield, sc) {
-  if (shield) { const c = TEAM[team].shield; spawnP(x, y, z, vx, vy, vz, .25, 6 * sc, 2.5 * sc, c[0] * 1.6, c[1] * 1.6, c[2] * 1.6, 0, 0); }
+  if (shield) { const c = TEAM[team].shield; flashL(x, y, z, vx, vy, vz, c[0] * .8, c[1] * .8, c[2] * .8, 20 + 25 * sc, .12); spawnP(x, y, z, vx, vy, vz, .25, 6 * sc, 2.5 * sc, c[0] * 1.6, c[1] * 1.6, c[2] * 1.6, 0, 0); }
   else {
+    flashL(x, y, z, vx, vy, vz, 1, .65, .32, 15 + 22 * sc, .12);
     spawnP(x, y, z, vx, vy, vz, .22, 9 * sc, 3 * sc, 2.4, 1.7, .9, 0, 0);
     for (let i = 0; i < 3; i++) { const d = rdir(), sp = fr(15, 60) * sc; spawnP(x, y, z, vx + d[0] * sp, vy + d[1] * sp, vz + d[2] * sp, fr(.4, 1.1), .6 * sc, .15, 2.2, 1.3, .5, 0, 1); }
   }
@@ -996,6 +1107,7 @@ function breakRock(o, split) {
   spawnP(o.px, o.py, o.pz, o.vx, o.vy, o.vz, .5 + R * .02, R * 1.1, R * 3, c[0] * .5, c[1] * .5, c[2] * .5, 0, 0);                                 // 碎裂的塵雲
   const n = Math.min(14, 3 + (R * .4 | 0)); for (let k = 0; k < n; k++) { const d = rdir(), sp = fr(4, 16) + R * .15; spawnP(o.px + d[0] * R * .5, o.py + d[1] * R * .5, o.pz + d[2] * R * .5, o.vx + d[0] * sp, o.vy + d[1] * sp, o.vz + d[2] * sp, fr(.5, 1.4), R * .25 + 1, .5, c[0], c[1], c[2], 0, 0); }
   if (o.sub === 2) { fxExplosion(o.px, o.py, o.pz, o.vx, o.vy, o.vz, R * .45); sfx('boom', o.px, o.py, o.pz, .6, clamp(R / 60, 0, 1)); blast(o.px, o.py, o.pz, 70 + R * 2, 150 + R * 5); }   // 殘骸的反應爐誘爆，波及周圍
+  if (o.sub === 4) { fxExplosion(o.px, o.py, o.pz, o.vx, o.vy, o.vz, R * .35); sfx('boom', o.px, o.py, o.pz, .45, clamp(R / 80, 0, 1)); spawnDebris(o.px, o.py, o.pz, o.vx, o.vy, o.vz, R, 7); }   // 斷艦殘骸被打碎（反應爐早已爆炸，不再波及周圍）
   if (split && o.sub < 2 && R > 9 && obst.length < 520) {            // 大石塊裂成數塊較小的碎塊
     const m = R > 40 ? 4 : 3; for (let k = 0; k < m; k++) { const d = sdir(), sp = rr(3, 9); mkRock(o.px + d[0] * R * .45, o.py + d[1] * R * .45, o.pz + d[2] * R * .45, R * rr(.36, .5), o.sub === 1, [o.vx + d[0] * sp, o.vy + d[1] * sp, o.vz + d[2] * sp]); }
   }
@@ -1145,7 +1257,7 @@ function makeShip(team, cls, n) {
     radius: S.L * .5, hull: S.hull * T.hullK * k, hullMax: S.hull * T.hullK * k, shield: S.shield * T.shK * k, shieldMax: S.shield * T.shK * k, lastHit: -99,
     acc: S.acc * T.accK, slot: [0, 0, 0], target: null, faceT: null, avoid: null, tdist: 1e9, retT: rnd() * 1.2, mainCd: S.main ? rr(0, S.main.cd) : 0, salvoLeft: 0, salvoT: 0,
     turT: rnd(), pdTarget: null, pdT: rnd() * .3, misCd: rr(2, 9), misLeft: 0, misT: 0, misTarget: null, fightersLeft: S.fighters, launchT: rnd() * 2,
-    thrust: 0, af: 0, ar: 0, au: 0, alx: 0, aly: 0, alz: 0, rcsT: Math.random() * .1, sepU: 0, shFlash: 0, shAge: 1, shx: 0, shy: 0, shz: 1, flash: 0, dmgVis: 0, seed: Math.random(), sepx: 0, sepy: 0, sepz: 0, j1: rnd() * TAU, j2: rnd() * TAU, jw: rr(.05, .12), kills: 0 };
+    thrust: 0, af: 0, ar: 0, au: 0, alx: 0, aly: 0, alz: 0, rcsT: Math.random() * .1, sepU: 0, shFlash: 0, shAge: 1, shx: 0, shy: 0, shz: 1, flash: 0, dmgVis: 0, seed: Math.random(), sepx: 0, sepy: 0, sepz: 0, j1: rnd() * TAU, j2: rnd() * TAU, jw: rr(.05, .12), kills: 0, dp: [] };
   s.ta = new Float32Array(s.meta.turrets.length * 2); s.tb = 1;                            // ta=各炮塔目前的 [方位角, 仰角]
   s.jl = new Float32Array(5); s.capR = s.meta.hullR * 1.2; s.capH = Math.max(0, S.L * .5 - s.capR);          // 碰撞用膠囊體
   s.mr = S.main ? S.main.range * T.rangeK : 0; s.fightersLeft = Math.round(S.fighters * T.ftK);            // 主炮射程、艦載機數量（依陣營教條）
@@ -1155,7 +1267,7 @@ function makeShip(team, cls, n) {
 }
 function initBattle(seed) {
   srand(seed); battle = { seed, over: false, winner: -1, overT: 0, overReal: 0 };
-  simTime = 0; endT = 0; simStats.contact = 0; simStats.crash = 0; simStats.rock = 0; ships = []; fighters = []; missiles = []; bolts = []; beams = []; debris = []; fleets = []; events = []; PT.n = 0; evDirty = true;
+  simTime = 0; endT = 0; simStats.contact = 0; simStats.crash = 0; simStats.rock = 0; ships = []; fighters = []; missiles = []; bolts = []; beams = []; debris = []; fleets = []; events = []; PT.n = 0; LT.n = 0; evDirty = true;
   const phi = rnd() * TAU, axis = [Math.cos(phi), 0, Math.sin(phi)], perp = [-axis[2], 0, axis[0]], sep = rr(3500, 4200);
   for (let team = 0; team < 2; team++) {
     const sg = team ? 1 : -1, off = rr(-320, 320);
@@ -1266,8 +1378,61 @@ function fleetUpdate(F, E, dt) {
 }
 
 // ---- 傷害 ----
+// 艦體網格的射線求交（模型座標）：T 每個三角形 9 個 float（頂點 A、邊 AB、邊 AC）；回傳最近的距離（沒打中為 -1），交點與法線（朝向射線來處）放在 HL
+const HL = [0, 0, 0, 0, 0, 0], HP = [0, 0, 0, 0, 0, 0], HIT = { hull: false, x: 0, y: 0, z: 0 };
+// 三角形依重心沿艦軸（z）排序後每 32 個一組，各組記錄包圍盒（B：minx miny minz maxx maxy maxz），射線先測包圍盒再測組內三角形
+function meshTris(d) {
+  const n = d.length / 30, id = Array.from({ length: n }, (_, i) => i), cz = i => d[i * 30 + 2] + d[i * 30 + 12] + d[i * 30 + 22]; id.sort((a, b) => cz(a) - cz(b));
+  const T = new Float32Array(n * 9), G = 32, nb = Math.ceil(n / G), B = new Float32Array(nb * 6);
+  for (let k = 0; k < n; k++) { const a = id[k] * 30, o = k * 9; for (let c = 0; c < 3; c++) { T[o + c] = d[a + c]; T[o + 3 + c] = d[a + 10 + c] - d[a + c]; T[o + 6 + c] = d[a + 20 + c] - d[a + c]; } }
+  for (let b = 0; b < nb; b++) { const o = b * 6; B[o] = B[o + 1] = B[o + 2] = 1e9; B[o + 3] = B[o + 4] = B[o + 5] = -1e9;
+    for (let k = b * G; k < Math.min(n, b * G + G); k++) for (let v = 0; v < 3; v++) { const a = id[k] * 30 + v * 10; for (let c = 0; c < 3; c++) { const x = d[a + c]; if (x < B[o + c]) B[o + c] = x; if (x > B[o + 3 + c]) B[o + 3 + c] = x; } } }
+  return { T, B, G, n };
+}
+function meshRay(M, ox, oy, oz, dx, dy, dz, maxT) {
+  const T = M.T, B = M.B, G = M.G, ix = 1 / dx, iy = 1 / dy, iz = 1 / dz; let best = maxT, bi = -1;
+  for (let b = 0, nb = B.length / 6; b < nb; b++) {
+    const o = b * 6; let t0 = (B[o] - ox) * ix, t1 = (B[o + 3] - ox) * ix; if (t0 > t1) { const q = t0; t0 = t1; t1 = q; }
+    let u0 = (B[o + 1] - oy) * iy, u1 = (B[o + 4] - oy) * iy; if (u0 > u1) { const q = u0; u0 = u1; u1 = q; } if (u0 > t0) t0 = u0; if (u1 < t1) t1 = u1;
+    let w0 = (B[o + 2] - oz) * iz, w1 = (B[o + 5] - oz) * iz; if (w0 > w1) { const q = w0; w0 = w1; w1 = q; } if (w0 > t0) t0 = w0; if (w1 < t1) t1 = w1;
+    if (t0 > t1 || t1 < 0 || t0 > best) continue;
+    for (let i = b * G * 9, e = Math.min(M.n, b * G + G) * 9; i < e; i += 9) {
+      const ax = T[i + 3], ay = T[i + 4], az = T[i + 5], bx = T[i + 6], by = T[i + 7], bz = T[i + 8];
+      const px = dy * bz - dz * by, py = dz * bx - dx * bz, pz = dx * by - dy * bx, det = ax * px + ay * py + az * pz; if (det > -1e-8 && det < 1e-8) continue;
+      const iv = 1 / det, tx = ox - T[i], ty = oy - T[i + 1], tz = oz - T[i + 2], u = (tx * px + ty * py + tz * pz) * iv; if (u < 0 || u > 1) continue;
+      const qx = ty * az - tz * ay, qy = tz * ax - tx * az, qz = tx * ay - ty * ax, v = (dx * qx + dy * qy + dz * qz) * iv; if (v < 0 || u + v > 1) continue;
+      const t = (bx * qx + by * qy + bz * qz) * iv; if (t > 1e-3 && t < best) { best = t; bi = i; }
+    }
+  }
+  if (bi < 0) return -1;
+  let nx = T[bi + 4] * T[bi + 8] - T[bi + 5] * T[bi + 7], ny = T[bi + 5] * T[bi + 6] - T[bi + 3] * T[bi + 8], nz = T[bi + 3] * T[bi + 7] - T[bi + 4] * T[bi + 6];
+  let l = Math.hypot(nx, ny, nz) || 1; if (nx * dx + ny * dy + nz * dz > 0) l = -l;
+  HL[0] = ox + dx * best; HL[1] = oy + dy * best; HL[2] = oz + dz * best; HL[3] = nx / l; HL[4] = ny / l; HL[5] = nz / l; return best;
+}
+// 由 (sx,sy,sz) 朝 (x,y,z) 的彈道打在艦體表面的哪裡：結果的模型座標在 HL、世界座標（點、法線）在 HP；打不中瞄準點時改朝艦體中心
+function hullHit(t, x, y, z, sx, sy, sz) {
+  const T = MESH.ship[t.team][t.cls].tri; if (!T) return false;
+  let dx = x - sx, dy = y - sy, dz = z - sz; const dl = Math.hypot(dx, dy, dz); if (dl < 1e-6) return false; dx /= dl; dy /= dl; dz /= dl;
+  const R = t.radius * 1.3, wx = x - dx * R - t.px, wy = y - dy * R - t.py, wz = z - dz * R - t.pz;
+  const ox = wx * t.rx + wy * t.ry + wz * t.rz, oy = wx * t.ux + wy * t.uy + wz * t.uz, oz = wx * t.fx + wy * t.fy + wz * t.fz;
+  let lx = dx * t.rx + dy * t.ry + dz * t.rz, ly = dx * t.ux + dy * t.uy + dz * t.uz, lz = dx * t.fx + dy * t.fy + dz * t.fz;
+  if (meshRay(T, ox, oy, oz, lx, ly, lz, R * 2.6) < 0) { const l = Math.hypot(ox, oy, oz) || 1; lx = -ox / l; ly = -oy / l; lz = -oz / l; if (meshRay(T, ox, oy, oz, lx, ly, lz, l) < 0) return false; }
+  const a = HL[0], b = HL[1], c = HL[2], na = HL[3], nb = HL[4], nc = HL[5];
+  HP[0] = t.px + t.rx * a + t.ux * b + t.fx * c; HP[1] = t.py + t.ry * a + t.uy * b + t.fy * c; HP[2] = t.pz + t.rz * a + t.uz * b + t.fz * c;
+  HP[3] = t.rx * na + t.ux * nb + t.fx * nc; HP[4] = t.ry * na + t.uy * nb + t.fy * nc; HP[5] = t.rz * na + t.uz * nb + t.fz * nc; return true;
+}
+// 艦體損傷點（模型座標，dp）：命中處的破口持續起火、噴出艙內空氣、迸出火花。每艘最多 8 個，相近的破口合併加重；
+// fire＝火勢（約 50 秒燒完）、vent＝洩氣（約 20 秒漏完）；sev＝這一發造成的傷害相對於船體上限 5% 的比例
+function addDmgPt(t, sev) {
+  const D = t.dp, m2 = (t.S.L * .07) ** 2; let best = null, bd = m2;
+  for (let i = 0; i < D.length; i++) { const p = D[i], d = (p.x - HL[0]) ** 2 + (p.y - HL[1]) ** 2 + (p.z - HL[2]) ** 2; if (d < bd) { bd = d; best = p; } }
+  if (best) { best.fire = Math.min(1, best.fire + sev * .5); best.vent = Math.min(1, best.vent + sev * .6); return; }
+  if (sev < .15) return;
+  const np = { x: HL[0], y: HL[1], z: HL[2], nx: HL[3], ny: HL[4], nz: HL[5], fire: Math.min(1, sev), vent: Math.min(1, sev * 1.3), ph: Math.random() * 50 };
+  if (D.length < 8) D.push(np); else { let w = 0; for (let i = 1; i < 8; i++) if (D[i].fire + D[i].vent < D[w].fire + D[w].vent) w = i; if (D[w].fire + D[w].vent < np.fire + np.vent) D[w] = np; }
+}
 function applyDamage(t, dmg, x, y, z, src, ty) {
-  if (!t.alive) return;
+  HIT.hull = false; if (!t.alive) return;
   t.lastHit = simTime;
   if (t.shield > 0) {
     const ks = ty === 1 ? KIN_SH : 1, ab = Math.min(t.shield, dmg * ks); t.shield -= ab; dmg -= ab / ks;      // 實彈對護盾的效果較差
@@ -1291,7 +1456,19 @@ function applyDamage(t, dmg, x, y, z, src, ty) {
     let k = ty === 1 ? KIN_HULL : ty === 2 ? TEAM[t.team].armor : 1;       // 實彈貫穿力強；小口徑彈對厚裝甲效果差
     if (src) { const dx = src.px - t.px, dy = src.py - t.py, dz = src.pz - t.pz, d = Math.hypot(dx, dy, dz) || 1, c = (dx * t.fx + dy * t.fy + dz * t.fz) / d; k *= c > .7 ? .75 : (c < -.5 ? 1.3 : 1); }
     if (rnd() < .03) k *= 3;                                  // 彈藥庫／反應爐誘爆
-    t.hull -= dmg * k; t.flash = 1; fxHit(x, y, z, t.vx, t.vy, t.vz, t.team, false, clamp(dmg / 50, .5, 1.8));
+    const hd = dmg * k, sev = hd / (t.hullMax * .05); t.hull -= hd; t.flash = 1;
+    // 彈著點：沿彈道（沒有射手時由爆心朝艦體中心）找出實際打在艦體表面的位置；小口徑彈只在鏡頭附近才算（純視覺）
+    const sx = src ? src.px : x, sy = src ? src.py : y, sz = src ? src.pz : z, ax = src ? x : t.px, ay = src ? y : t.py, az = src ? z : t.pz;
+    if ((ty !== 2 || sev > .15 || (t.px - cam.px) ** 2 + (t.py - cam.py) ** 2 + (t.pz - cam.pz) ** 2 < 6e6) && hullHit(t, ax, ay, az, sx, sy, sz)) {
+      x = HP[0]; y = HP[1]; z = HP[2]; HIT.hull = true; HIT.x = x; HIT.y = y; HIT.z = z;
+      if (sev > .04) addDmgPt(t, sev);
+      if (ty !== 2 && sev > .05) {                             // 重擊使艦體晃動：角衝量 ∝ 力臂 × 衝量 ÷ 轉動慣量（≈ 質量 × 艦長² ÷ 12）
+        let ix = ax - sx, iy = ay - sy, iz = az - sz; const il = Math.hypot(ix, iy, iz) || 1, J = hd * .006 / t.S.mass, kw = 12 / (t.S.L * t.S.L);
+        ix /= il; iy /= il; iz /= il; const rx = x - t.px, ry = y - t.py, rz = z - t.pz;
+        t.wx += (ry * iz - rz * iy) * J * kw; t.wy += (rz * ix - rx * iz) * J * kw; t.wz += (rx * iy - ry * ix) * J * kw; t.vx += ix * J; t.vy += iy * J; t.vz += iz * J;
+      }
+    }
+    fxHit(x, y, z, t.vx, t.vy, t.vz, t.team, false, clamp(dmg / 50, .5, 1.8));
     sfx('hull', x, y, z, clamp(.3 + dmg / 80, 0, 1), 0);
     if (t.hull <= 0) killShip(t, src);
   }
@@ -1306,7 +1483,7 @@ function shieldRay(t, ox, oy, oz, dx, dy, dz) {
 }
 function killShip(s, src) {
   s.alive = false; s.hull = 0; s.shield = 0; s.dying = s.cls === 0 ? rr(3.5, 5) : rr(1.0, 3.2); s.fxT = 0;
-  s.wx += fr(-.35, .35); s.wy += fr(-.35, .35); s.wz += fr(-.35, .35);
+  { const k = clamp(20 / s.S.L, .12, .8); s.wx += fr(-.35, .35) * k; s.wy += fr(-.35, .35) * k; s.wz += fr(-.35, .35) * k; }   // 失控翻滾：艦越大轉得越慢（轉動慣量）
   const F = fleets[s.team], i = F.alive.indexOf(s); if (i >= 0) F.alive.splice(i, 1); F.lost[s.cls]++;
   if (src && src.kills !== undefined) src.kills++;
   if (s.cls <= 1 || s.cls === 4) logEvent(s.team, `${TEAM[s.team].short}${s.S.zh}「${s.name}」被擊沉`);
@@ -1314,6 +1491,48 @@ function killShip(s, src) {
   if (s.cls === 0) { F.accMod *= .8; F.moraleT = 25; F.thinkT = Math.min(F.thinkT, 2); logEvent(s.team, `${TEAM[s.team].short}旗艦沉沒，指揮陷入混亂！`); }
 }
 function killFighter(f, src) { if (!f.alive) return; f.alive = false; const F = fleets[f.team]; F.fightersAlive--; F.fLost++; fxExplosion(f.px, f.py, f.pz, f.vx, f.vy, f.vz, 5); if (src && src.kills !== undefined) src.kills++; }
+function spawnDebris(x, y, z, vx, vy, vz, R, n) {
+  for (let i = 0; i < n && debris.length < 600; i++) {
+    const d = rdir(), q = [fr(-1, 1), fr(-1, 1), fr(-1, 1), fr(-1, 1)], ql = Math.hypot(...q) || 1, sp = R * fr(.15, .7);
+    debris.push({ px: x + d[0] * R * .3, py: y + d[1] * R * .3, pz: z + d[2] * R * .3, vx: vx + d[0] * sp, vy: vy + d[1] * sp, vz: vz + d[2] * sp, qx: q[0] / ql, qy: q[1] / ql, qz: q[2] / ql, qw: q[3] / ql, wx: fr(-1.5, 1.5), wy: fr(-1.5, 1.5), wz: fr(-1.5, 1.5), size: R * fr(.05, .2), life: fr(8, 18), seed: Math.random(), dmg: fr(.55, 1) });
+  }
+}
+// 戰艦斷成兩截：前後兩段各自帶著原本的動量漂離（每秒 15~40m）、繞斷口反向翻開，斷面熾熱、約 50 秒冷卻；原有的破口繼續燃燒，斷面噴出殘存的空氣。
+// 殘骸是障礙物（kind 3、sub 4）：擋住炮火、艦艇會繞開、打壞會再炸開；全場最多 64 段，超過時最舊的一段炸毀
+function breakShip(s) {
+  const S = s.S, M = s.meta, ez = M.ext[2], cut = S.L * rr(-.12, .12), cr = M.hullR * 1.2, th = rnd() * TAU, cs = Math.cos(th), sn = Math.sin(th);
+  const ax = s.rx * cs + s.ux * sn, ay = s.ry * cs + s.uy * sn, az = s.rz * cs + s.uz * sn, w0 = rr(.025, .07) * clamp(40 / S.L, .35, 1.2), sep = rr(1.5, 4);
+  for (const side of [1, -1]) {
+    const z0 = side > 0 ? cut : -ez, z1 = side > 0 ? ez : cut, zc = (z0 + z1) / 2, hl = (z1 - z0) / 2, lv = () => rr(-.6, .6);
+    const o = { kind: 3, sub: 4, alive: true, team: s.team, cls: s.cls, g: MESH.wreck[s.team][s.cls], cut, side, zc, heat: 1, dmg: .72, seed: s.seed, sc: 1, flash: 0, born: simTime,
+      px: s.px + s.fx * zc, py: s.py + s.fy * zc, pz: s.pz + s.fz * zc, vx: s.vx + s.fx * side * sep + lv(), vy: s.vy + s.fy * side * sep + lv(), vz: s.vz + s.fz * side * sep + lv(),
+      qx: s.qx, qy: s.qy, qz: s.qz, qw: s.qw, wx: s.wx * .5 + ax * w0 * side, wy: s.wy * .5 + ay * w0 * side, wz: s.wz * .5 + az * w0 * side,
+      r: Math.min(hl, cr + Math.max(0, hl - cr) * .45), radius: hl, capR: Math.min(cr, hl), capH: Math.max(0, hl - cr), hp: S.hull * .2, dp: [] };
+    for (const p of s.dp) if ((p.z - cut) * side > S.L * .02) o.dp.push(Object.assign({}, p, { fire: Math.max(p.fire, .5), vent: p.vent * .5 }));
+    for (let k = 0; k < 3; k++) o.dp.push({ x: fr(-.45, .45) * M.ext[0], y: fr(-.45, .45) * M.ext[1], z: cut, nx: 0, ny: 0, nz: -side, fire: .9, vent: 1, ph: Math.random() * 50 });
+    updateBasis(o); obst.push(o); obstBig.push(o);
+  }
+  let cnt = 0, old = null; for (const o of obst) if (o.sub === 4) { cnt++; if (!old || o.born < old.born) old = o; }
+  if (cnt > 64 && old) breakRock(old, false);
+}
+// 損傷點的演變：mode 0＝存活的艦（火勢與洩氣逐漸減弱）1＝沉沒中（加劇）2＝殘骸（燒完為止）；(ox,oy,oz)＝模型原點的世界座標
+// 鏡頭 2.5km 內才產生火花與艙內二次爆炸（純視覺）
+function dmgPtsUpdate(o, dt, ox, oy, oz, mode) {
+  const D = o.dp, L = SPEC[o.cls].L, near = !audio.skip && (ox - cam.px) ** 2 + (oy - cam.py) ** 2 + (oz - cam.pz) ** 2 < 6.25e6;
+  for (let i = D.length - 1; i >= 0; i--) {
+    const p = D[i];
+    if (mode === 1) { p.fire = Math.min(1, p.fire + dt * .5); p.vent = Math.min(1, p.vent + dt * .4); }
+    else { p.fire -= dt / (mode === 2 ? 35 : 50); p.vent -= dt / 20; }
+    if (p.fire <= 0 && p.vent <= 0) { D.splice(i, 1); continue; }
+    if (!near || p.fire <= 0) continue;
+    const ns = Math.random() < dt * 2.5 * p.fire ? 2 : 0, sec = mode === 0 && p.fire > .5 && o.hull < o.hullMax * .35 && Math.random() < dt * .06;
+    if (!ns && !sec) continue;
+    const wx = ox + o.rx * p.x + o.ux * p.y + o.fx * p.z, wy = oy + o.ry * p.x + o.uy * p.y + o.fy * p.z, wz = oz + o.rz * p.x + o.uz * p.y + o.fz * p.z;
+    const nx = o.rx * p.nx + o.ux * p.ny + o.fx * p.nz, ny = o.ry * p.nx + o.uy * p.ny + o.fy * p.nz, nz = o.rz * p.nx + o.uz * p.ny + o.fz * p.nz;
+    for (let k = 0; k < ns; k++) { const d = rdir(), sp = L * fr(.12, .5); spawnP(wx, wy, wz, o.vx + (nx + d[0] * .7) * sp, o.vy + (ny + d[1] * .7) * sp, o.vz + (nz + d[2] * .7) * sp, fr(.35, 1.1), Math.max(.25, L * .005), .1, 2.4, 1.5, .6, 0, 1); }   // 火花
+    if (sec) fxExplosion(wx + nx * L * .01, wy + ny * L * .01, wz + nz * L * .01, o.vx, o.vy, o.vz, L * .025);   // 艙內二次爆炸（不造成傷害）
+  }
+}
 function killMissile(m, pop) { if (!m.alive) return; m.alive = false; if (pop) fxExplosion(m.px, m.py, m.pz, m.vx * .3, m.vy * .3, m.vz * .3, 3); }
 function damageAny(t, dmg, x, y, z, src, ty) {
   if (!t.alive) return;
@@ -1383,7 +1602,7 @@ function fireSlug(s, t, mi, mega) {
   const w = mega ? 3.6 : s.cls === 0 ? 1.7 : s.cls === 1 ? 1.5 : s.cls === 2 ? 1.25 : 1.05, c = T.slug;
   bolts.push({ x: ox, y: oy, z: oz, vx: s.vx + dx * SLUG_V, vy: s.vy + dy * SLUG_V, vz: s.vz + dz * SLUG_V, life: fly / SLUG_V, hit, t: tg, dmg, team: s.team, w, src: s, ux: dx, uy: dy, uz: dz, sp: SLUG_V, age: 0, ty: 1, big: mega ? 2 : 1 });
   sfx('beam', ox, oy, oz, mega ? 1 : .9, { team: s.team, big: mega || s.cls === 0 ? 1 : s.cls === 1 ? .6 : .2 });
-  spawnP(ox, oy, oz, s.vx, s.vy, s.vz, .14, w * 7, w * 2, c[0] * 2 + .6, c[1] * 2 + .6, c[2] * 2 + .6, 0, 0);
+  spawnP(ox, oy, oz, s.vx, s.vy, s.vz, .14, w * 7, w * 2, c[0] * 2 + .6, c[1] * 2 + .6, c[2] * 2 + .6, 0, 0); flashL(ox, oy, oz, s.vx, s.vy, s.vz, (c[0] * 1.5 + .4) * (mega ? 2.5 : 1), (c[1] * 1.5 + .4) * (mega ? 2.5 : 1), (c[2] * 1.5 + .4) * (mega ? 2.5 : 1), w * (mega ? 80 : 30), mega ? .35 : .1);   // 炮口閃光
   spawnP(ox + dx * w * 3, oy + dy * w * 3, oz + dz * w * 3, s.vx + dx * 40, s.vy + dy * 40, s.vz + dz * 40, .22, w * 2, w * 6, c[0], c[1] * .8, c[2] * .6, 0, 0);   // 炮口噴出的電漿
   if (mega) { spawnP(ox, oy, oz, s.vx, s.vy, s.vz, .5, 8, 90, 1.5, 1.0, .55, 1, 0); spawnP(ox, oy, oz, s.vx, s.vy, s.vz, .3, 60, 20, 2.6, 2.0, 1.3, 2, 0); }
 }
@@ -1413,11 +1632,11 @@ function fireBeam(s, t, mi) {
   }
   let rk = null;
   if (obst.length) { const bx = ex - ox, by = ey - oy, bz = ez - oz, bl = Math.hypot(bx, by, bz) || 1; rk = obstRay(ox, oy, oz, bx / bl, by / bl, bz / bl, bl); if (rk) { const k = OB_T / bl; ex = ox + bx * k; ey = oy + by * k; ez = oz + bz * k; } }   // 光束被小行星／殘骸擋下
-  if (rk) damageRock(rk, dmg, ex, ey, ez); else if (hit) applyDamage(hit, hd, ex, ey, ez, s, 0);
+  if (rk) damageRock(rk, dmg, ex, ey, ez); else if (hit) { applyDamage(hit, hd, ex, ey, ez, s, 0); if (HIT.hull) { ex = HIT.x; ey = HIT.y; ez = HIT.z; } }   // 光束止於艦體表面的彈著點
   const c = T.beam, w = s.cls === 0 ? 2.2 : s.cls === 1 ? 1.8 : s.cls === 2 ? 1.4 : 1.1;
   sfx('beam', ox, oy, oz, .9, { team: s.team, big: s.cls === 0 ? 1 : s.cls === 1 ? .6 : .2 });
   beams.push({ x0: ox, y0: oy, z0: oz, x1: ex, y1: ey, z1: ez, life: .38, max: .38, r: c[0], g: c[1], b: c[2], w });
-  spawnP(ox, oy, oz, s.vx, s.vy, s.vz, .16, w * 5, w * 2, c[0] * 2 + .6, c[1] * 2 + .6, c[2] * 2 + .6, 0, 0);
+  spawnP(ox, oy, oz, s.vx, s.vy, s.vz, .16, w * 5, w * 2, c[0] * 2 + .6, c[1] * 2 + .6, c[2] * 2 + .6, 0, 0); flashL(ox, oy, oz, s.vx, s.vy, s.vz, c[0] * 1.5 + .4, c[1] * 1.5 + .4, c[2] * 1.5 + .4, w * 30, .1);   // 炮口閃光
 }
 function spawnBolt(src, ox, oy, oz, t, speed, dmg, ph, w, ty) {
   if (bolts.length > 3000) return;
@@ -1499,6 +1718,7 @@ function heavyWeapon(s, F, dt) {
   if (s.hvT <= 0 || al < .94) { s.hvPh = 0; s.hvCd = H.cd * rr(.85, 1.2); s.hvB = null; return; }
   let ex = g.px, ey = g.py, ez = g.pz;
   if (g.shield > 0) { const tt = shieldRay(g, ox, oy, oz, dx, dy, dz); if (tt > 0 && tt < 1) { ex = ox + dx * tt; ey = oy + dy * tt; ez = oz + dz * tt; } }
+  else if (hullHit(g, g.px, g.py, g.pz, ox, oy, oz)) { ex = HP[0]; ey = HP[1]; ez = HP[2]; }      // 護盾已破：光矛照在艦體表面
   let rk = null;
   if (obst.length) { const bx = ex - ox, by = ey - oy, bz = ez - oz, bl = Math.hypot(bx, by, bz) || 1; rk = obstRay(ox, oy, oz, bx / bl, by / bl, bz / bl, bl); if (rk) { const k = OB_T / bl; ex = ox + bx * k; ey = oy + by * k; ez = oz + bz * k; } }
   const B = s.hvB; B.x0 = ox; B.y0 = oy; B.z0 = oz; B.x1 = ex; B.y1 = ey; B.z1 = ez; B.life = B.max;
@@ -1621,18 +1841,17 @@ function shipUpdate(s, dt) {
     s.fxT -= dt;
     if (s.fxT <= 0) { s.fxT = fr(.08, .3); const a = fr(-.4, .4) * S.L, b = fr(-.08, .08) * S.L, c = fr(-.08, .08) * S.L; fxExplosion(s.px + s.fx * a + s.rx * b + s.ux * c, s.py + s.fy * a + s.ry * b + s.uy * c, s.pz + s.fz * a + s.rz * b + s.uz * c, s.vx, s.vy, s.vz, s.radius * fr(.12, .3)); }
     s.px += s.vx * dt; s.py += s.vy * dt; s.pz += s.vz * dt; integrateOrient(s, dt);
+    if (s.dp.length) dmgPtsUpdate(s, dt, s.px, s.py, s.pz, 1);                 // 沉沒中：各處破口火勢加劇
     if (s.dying <= 0) {
       s.gone = true; const R = s.radius; sfx('boom', s.px, s.py, s.pz, [1.3, 1, .85, .7, 1][s.cls], clamp(R / 60, 0, 1));
-      fxExplosion(s.px, s.py, s.pz, s.vx, s.vy, s.vz, R * .9);
+      fxExplosion(s.px, s.py, s.pz, s.vx, s.vy, s.vz, R * .9); flashL(s.px, s.py, s.pz, s.vx, s.vy, s.vz, 5, 3.4, 2, R * 20, 1.2);   // 反應爐爆炸的強光
       if (s.cls === 0) { spawnP(s.px, s.py, s.pz, s.vx, s.vy, s.vz, 1.6, R * 2, R * 22, 1.2, .9, .7, 1, 0); spawnP(s.px, s.py, s.pz, s.vx, s.vy, s.vz, .7, R * 14, R * 5, 3, 2.8, 2.4, 2, 0); }
-      const n = Math.min(16, 4 + Math.floor(R / 5));
-      for (let i = 0; i < n && debris.length < 600; i++) {
-        const d = rdir(), q = [fr(-1, 1), fr(-1, 1), fr(-1, 1), fr(-1, 1)], ql = Math.hypot(...q) || 1, sp = R * fr(.15, .7);
-        debris.push({ px: s.px + d[0] * R * .3, py: s.py + d[1] * R * .3, pz: s.pz + d[2] * R * .3, vx: s.vx + d[0] * sp, vy: s.vy + d[1] * sp, vz: s.vz + d[2] * sp, qx: q[0] / ql, qy: q[1] / ql, qz: q[2] / ql, qw: q[3] / ql, wx: fr(-1.5, 1.5), wy: fr(-1.5, 1.5), wz: fr(-1.5, 1.5), size: R * fr(.05, .2), life: fr(8, 18), seed: Math.random(), dmg: fr(.55, 1) });
-      }
+      if (s.cls !== 3) breakShip(s);                                             // 斷成兩截的殘骸（驅逐艦直接炸成碎片）
+      spawnDebris(s.px, s.py, s.pz, s.vx, s.vy, s.vz, R, s.cls === 3 ? Math.min(16, 4 + Math.floor(R / 5)) : 6);
     }
     return;
   }
+  if (s.dp.length) dmgPtsUpdate(s, dt, s.px, s.py, s.pz, 0);
   { const T = TEAM[s.team]; if (!s.ion && field.flareT <= 0 && simTime - s.lastHit > T.regenT && s.shield < s.shieldMax) s.shield = Math.min(s.shieldMax, s.shield + S.regen * T.regenK * dt); }
   if (s.ion) { if (s.shield > 0) { s.shield = Math.max(0, s.shield - S.shield * .03 * dt); if (Math.random() < dt * 1.5) s.shFlash = Math.max(s.shFlash, .4); } else s.hull = Math.max(s.hullMax * .05, s.hull - S.shield * .012 * dt); }   // 離子雲侵蝕護盾；護盾耗盡後侵蝕船體（不致沉沒）
   s.flash *= Math.exp(-dt * 6); s.dmgVis = (1 - s.hull / s.hullMax) * .55;
@@ -1878,6 +2097,7 @@ function simStep(dt) {
   fieldUpdate(dt);
   for (let i = obst.length - 1; i >= 0; i--) {
     const o = obst[i]; o.px += o.vx * dt; o.py += o.vy * dt; o.pz += o.vz * dt; o.flash *= .9; integrateOrient(o, dt);
+    if (o.sub === 4) { o.heat = Math.max(0, o.heat - dt / 50); if (o.dp.length) dmgPtsUpdate(o, dt, o.px - o.fx * o.zc, o.py - o.fy * o.zc, o.pz - o.fz * o.zc, 2); }   // 斷艦殘骸：斷面冷卻、破口燒完
     if (o.life !== undefined && (o.life -= dt) <= 0) { o.alive = false; obst.splice(i, 1); const k = obstBig.indexOf(o); if (k >= 0) obstBig.splice(k, 1); }   // 流星雨的碎石飛離戰場
   }
   resolveCollisions(dt);
@@ -1889,7 +2109,7 @@ function simStep(dt) {
       if (b.hit && b.t.alive) {
         const t = b.t;
         if (b.big && t.kind === 0) { const ex = b.x - t.px, ey = b.y - t.py, ez = b.z - t.pz, el = Math.hypot(ex, ey, ez), mx = t.radius * .35; if (el > mx) { const k = mx / el; b.x = t.px + ex * k; b.y = t.py + ey * k; b.z = t.pz + ez * k; } }   // 實彈的彈著點收斂到目標艦體上
-        damageAny(t, b.dmg, b.x, b.y, b.z, b.src, b.ty);
+        damageAny(t, b.dmg, b.x, b.y, b.z, b.src, b.ty); if (HIT.hull && t.kind === 0) { b.x = HIT.x; b.y = HIT.y; b.z = HIT.z; }
         if (b.big === 2) { fxExplosion(b.x, b.y, b.z, t.vx, t.vy, t.vz, 16); sfx('boom', b.x, b.y, b.z, .8, .5); }
       }
       bolts[i] = bolts[bolts.length - 1]; bolts.pop();
@@ -1897,7 +2117,7 @@ function simStep(dt) {
   }
   for (let i = beams.length - 1; i >= 0; i--) { const b = beams[i]; b.life -= dt; if (b.life <= 0) { beams[i] = beams[beams.length - 1]; beams.pop(); } }
   for (let i = debris.length - 1; i >= 0; i--) { const d = debris[i]; d.life -= dt; d.px += d.vx * dt; d.py += d.vy * dt; d.pz += d.vz * dt; integrateOrient(d, dt); if (d.life <= 0) { debris[i] = debris[debris.length - 1]; debris.pop(); } }
-  updateParticles(dt);
+  updateParticles(dt); updateLights(dt);
   endT -= dt; if (endT <= 0) { endT = .5; checkEnd(); }
 }
 
@@ -2057,8 +2277,8 @@ function mkProg(vs, fs) {
   for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name] = gl.getUniformLocation(p, info.name); }
   return { p, u };
 }
-const PG = { ship: mkProg(VS_SHIP, FS_SHIP), shield: mkProg(VS_SHIELD, FS_SHIELD), hull: mkProg(VS_FS, FS_HULL), beam: mkProg(VS_BEAM, FS_BEAM), spr: mkProg(VS_SPR, FS_SPR), bake: mkProg(VS_FS, FS_BAKE), sky: mkProg(VS_FS, FS_SKY),
-  star: mkProg(VS_STAR, FS_STAR), planet: mkProg(VS_PLANET, FS_PLANET), ring: mkProg(VS_RING, FS_RING), down: mkProg(VS_FS, FS_DOWN), up: mkProg(VS_FS, FS_UP), comp: mkProg(VS_FS, FS_COMP) };
+const PG = { ship: mkProg(VS_SHIP, FS_SHIP), wreck: mkProg(VS_SHIP, FS_SHIP.replace('#version 300 es', '#version 300 es\n#define WRECK')), shield: mkProg(VS_SHIELD, FS_SHIELD), hull: mkProg(VS_FS, FS_HULL), beam: mkProg(VS_BEAM, FS_BEAM), spr: mkProg(VS_SPR, FS_SPR), bake: mkProg(VS_FS, FS_BAKE), sky: mkProg(VS_FS, FS_SKY),
+  star: mkProg(VS_STAR, FS_STAR), planet: mkProg(VS_PLANET, FS_PLANET), ring: mkProg(VS_RING, FS_RING), down: mkProg(VS_FS, FS_DOWN), up: mkProg(VS_FS, FS_UP), comp: mkProg(VS_FS, FS_COMP), con: mkProg(VS_CON, FS_CON) };
 const U3 = (l, a) => gl.uniform3f(l, a[0], a[1], a[2]);
 
 // 全螢幕三角形
@@ -2066,24 +2286,28 @@ const fsVao = gl.createVertexArray(); gl.bindVertexArray(fsVao);
 { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); }
 
 // 模型 VAO（instancing：位置+縮放 / 四元數 / 參數）
-function meshVAO(mesh, cap, lamp) {
+function meshVAO(mesh, cap, lamp, shareVb) {
   const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-  const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, mesh.data, gl.STATIC_DRAW);
+  const vb = shareVb || gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); if (!shareVb) gl.bufferData(gl.ARRAY_BUFFER, mesh.data, gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 40, 0);
   gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 40, 12);
   gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 40, 24);
   const ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, ib); gl.bufferData(gl.ARRAY_BUFFER, cap * 48, gl.DYNAMIC_DRAW);
   for (let a = 3; a < 6; a++) { gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 4, gl.FLOAT, false, 48, (a - 3) * 16); gl.vertexAttribDivisor(a, 1); }
-  return { vao, ib, inst: new Float32Array(cap * 12), cap, nv: mesh.nv, n: 0, panel: mesh.panel, meta: mesh.meta, lamp };
+  return { vao, vb, ib, inst: new Float32Array(cap * 12), cap, nv: mesh.nv, n: 0, panel: mesh.panel, meta: mesh.meta, lamp };
 }
-MESH = { ship: [[], []], fighter: [], missile: [], turret: [], rock: [], debris: null, all: [], tris: 0 };
+MESH = { ship: [[], []], wreck: [[], []], wr: [], fighter: [], missile: [], turret: [], rock: [], debris: null, all: [], tris: 0 };
 for (let t = 0; t < 2; t++) {
-  for (let c = 0; c < 5; c++) { const g = meshVAO(t ? buildFed(c) : buildEmpire(c), 130, TEAM[t].lamp); MESH.ship[t].push(g); MESH.all.push(g); }
+  for (let c = 0; c < 5; c++) {
+    const m = t ? buildFed(c) : buildEmpire(c), g = meshVAO(m, 130, TEAM[t].lamp); g.tri = meshTris(m.data); MESH.ship[t].push(g); MESH.all.push(g);   // tri：彈著點的射線求交用
+    const w = meshVAO(m, 72, TEAM[t].lamp, g.vb); w.cutJ = SPEC[c].L * .05; MESH.wreck[t].push(w); MESH.wr.push(w);                                   // 斷艦殘骸：同一份頂點，另用裁切斷面的著色器
+  }
   MESH.fighter.push(meshVAO(buildFighter(t), 256, TEAM[t].lamp)); MESH.missile.push(meshVAO(buildMissile(t), 512, TEAM[t].lamp));
   MESH.all.push(MESH.fighter[t], MESH.missile[t]);
   MESH.turret.push([meshVAO(buildTurret(t, 0), 720, TEAM[t].lamp), meshVAO(buildTurret(t, 1), 720, TEAM[t].lamp)]); MESH.all.push(MESH.turret[t][0], MESH.turret[t][1]);
 }
 MESH.debris = meshVAO(buildDebris(), 800, [0, 0, 0]); MESH.all.push(MESH.debris);
+MESH.bridge = [0, 1].map(t => { const g = meshVAO(buildBridgeFrame(t), 1, TEAM[t].lamp); MESH.all.push(g); return g; });   // 艦橋模式的窗框
 for (let v = 0; v < 6; v++) { const g = meshVAO(buildRock(v % 3, v < 3 ? 3 : 2), v < 3 ? 140 : 320, [0, 0, 0]); MESH.rock.push(g); MESH.all.push(g); }   // [0..2]=高面數（大石塊） [3..5]=低面數（小石塊）
 
 // 光束 / 粒子 的 instanced quad
@@ -2210,7 +2434,10 @@ function perspective(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2); return [
 function mul4(a, b) { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; }
 
 // ============================ 6. 鏡頭與輸入 ============================
-const cam = { mode: 'free', px: 0, py: 800, pz: 3000, yaw: Math.PI, pitch: -.2, speed: 450, vx: 0, vy: 0, vz: 0, fov: 55 * DEG, f: [0, 0, -1], r: [1, 0, 0], u: [0, 1, 0],
+// 艦橋模式（mode＝'bridge'）：byaw/bpitch＝艦長轉頭的角度（相對艦艏）、bfov＝視野角（望遠）、gaze＝注視中的戰艦、brec＝視線回正中、near＝近裁切面
+const BASE_FOV = 55 * DEG, BR_YAW = 1.75, BR_PU = 1.3, BR_PD = 1.1, BR_FMIN = 8 * DEG, BR_FMAX = 75 * DEG;
+const cam = { mode: 'free', px: 0, py: 800, pz: 3000, yaw: Math.PI, pitch: -.2, speed: 450, vx: 0, vy: 0, vz: 0, fov: BASE_FOV, near: 4, f: [0, 0, -1], r: [1, 0, 0], u: [0, 1, 0],
+  byaw: 0, bpitch: 0, bfov: BASE_FOV, gaze: null, brec: false, shake: 0, bHit: null, bSalvo: false,
   target: null, dist: 300, oyaw: 0, opitch: .3, cin: { t: 0, type: 2, sub: null, yaw: 0, pitch: .3, dist: 2500, yr: .02, side: 1, cut: true, ox: 0, oy: 0, oz: 0, dead: false } };
 const opt = { paused: false, tsIdx: 1, markers: false, map: true, help: true, text: true, stereo: 0, depth: 2, swap: false, gun: (() => { try { const n = localStorage.getItem('starwar.gunSnd'); return Math.max(0, GUN_SND.findIndex(g => g[0] === n)); } catch (_) { return 0; } })() };
 const TSCALE = [.25, .5, 1, 2, 4];
@@ -2230,14 +2457,68 @@ function camOverview() {
 // 接手／交還操作：只能操作追蹤中的戰艦；沒有追蹤對象時改選畫面中央的戰艦
 function setCtl(on) {
   if (!on) { ctl.ship = null; hudT = 0; return; }
-  let T = cam.mode === 'follow' ? cam.target : null;
+  let T = cam.mode === 'follow' || cam.mode === 'bridge' ? cam.target : null;
   if (!T || T.kind !== 0 || !T.alive) { T = pickCenter(); if (!T || !T.alive) { showHint('畫面中央沒有戰艦：先點選（追蹤）一艘戰艦，再接手操作', 3); return; } follow(T); }
-  ctl.ship = T; cam.dist = clamp(cam.dist, T.radius * 3, T.radius * 6); hudT = 0;
+  ctl.ship = T; if (cam.mode === 'follow') cam.dist = clamp(cam.dist, T.radius * 3, T.radius * 6); hudT = 0;
 }
 function follow(t) { if (!t) return; if (ctl.ship !== t) ctl.ship = null; cam.mode = 'follow'; cam.target = t; cam.dist = clamp(cam.dist, t.radius * 2.2, 6000); if (cam.dist > t.radius * 12 || cam.dist < t.radius * 2.5) cam.dist = t.radius * 4.5; cam.oyaw = Math.atan2(-cam.f[0], -cam.f[2]); cam.opitch = Math.asin(clamp(-cam.f[1], -1, 1)); }
 function followNext(dir) {
   const list = ships.filter(s => s.alive); if (!list.length) return;
-  let i = list.indexOf(cam.target); i = i < 0 ? 0 : (i + dir + list.length) % list.length; follow(list[i]);
+  let i = list.indexOf(cam.target); i = i < 0 ? 0 : (i + dir + list.length) % list.length; view(list[i]);
+}
+// 換追蹤對象：在艦橋中就換到那艘的艦橋，否則追蹤
+function view(t) { if (cam.mode === 'bridge' && t && t.kind === 0 && t.alive) { enterBridge(t); showHint(bridgeTip(t), 3); } else follow(t); }
+// ---- 艦橋模式：眼睛在艦橋玻璃正前方，視線跟著戰艦的姿態（含翻滾）；以 byaw/bpitch 轉頭、bfov 望遠 ----
+function bridgeEye(T) { const b = T.meta.bridge; return [T.px + T.rx * b[0] + T.ux * b[1] + T.fx * b[2], T.py + T.ry * b[0] + T.uy * b[1] + T.fy * b[2], T.pz + T.rz * b[0] + T.uz * b[1] + T.fz * b[2]]; }
+const bridgeTip = T => `艦橋：${TEAM[T.team].short} ${T.S.zh}「${T.name}」　` + (pad.on ? '右搖桿 轉頭・LT/RT 望遠・A 注視中央戰艦・按下右搖桿 離開' : touch.on && touch.ctrls ? '拖曳 轉頭・雙指 望遠・點戰艦 注視・控制台按鈕 操作／離開' : '拖曳 轉頭・滾輪 望遠・點戰艦 注視・I 離開');
+function enterBridge(T) {
+  if (!T || T.kind !== 0 || !T.alive) return false;
+  if (ctl.ship && ctl.ship !== T) ctl.ship = null;
+  if (!(cam.mode === 'bridge' && cam.target === T)) { cam.byaw = cam.bpitch = 0; cam.gaze = null; cam.brec = false; cam.bHit = null; cam.shake = 0; }
+  cam.mode = 'bridge'; cam.target = T; stereo.D = stereo.Dt = T.S.L * .03; hudT = 0; CON.t = 0;      // 立體：注視距離直接設在窗框上（窗框在螢幕面、甲板與戰場在後方）
+  return true;
+}
+function toggleBridge() {
+  if (cam.mode === 'bridge') { follow(cam.target); hudT = 0; return; }
+  let T = cam.mode === 'follow' ? cam.target : ctl.ship || (cam.mode === 'cin' && cam.cin.type !== 2 ? cam.cin.sub : null);
+  if (!T || T.kind !== 0 || !T.alive) T = pickCenter();
+  if ((!T || T.kind !== 0 || !T.alive) && cam.mode === 'cin') {          // 導播鏡頭拍的是空戰艇／飛彈／全景：取離鏡頭主角（或鏡頭）最近的戰艦
+    const c = cam.cin, o = c.type !== 2 && c.sub && !c.sub.gone ? c.sub : cam; let bd = 1e30;
+    for (const s of ships) if (s.alive && s.kind === 0) { const d = (s.px - o.px) ** 2 + (s.py - o.py) ** 2 + (s.pz - o.pz) ** 2; if (d < bd) { bd = d; T = s; } }
+  }
+  if (!T || T.kind !== 0 || !T.alive) { showHint('畫面中央沒有戰艦：先點選（追蹤）一艘戰艦，再切換到艦橋', 3); return; }
+  enterBridge(T); showHint(bridgeTip(T), 5);
+}
+// 點選：艦橋中點戰艦＝注視它（視線持續追著），點空白處＝視線回正
+function bridgeTap(s) { if (s) { cam.gaze = s; cam.brec = false; showHint(`注視「${s.name}」（拖曳或點空白處取消）`, 2.5); } else { cam.gaze = null; cam.brec = true; } }
+function bridgeLook(dx, dy) { cam.byaw = clamp(cam.byaw + dx, -BR_YAW, BR_YAW); cam.bpitch = clamp(cam.bpitch + dy, -BR_PD, BR_PU); cam.gaze = null; cam.brec = false; }
+function bridgeCam(dt) {
+  const T = cam.target;
+  if (!T || T.gone) { toFree(); return camUpdate(dt); }
+  if (!T.alive) { follow(T); showHint(`「${T.name}」沉沒中，已離開艦橋`, 3); return camUpdate(dt); }
+  const mc = ctl.ship === T, held = drag || inp.look, e = bridgeEye(T), f0 = [T.fx, T.fy, T.fz], r0 = [-T.rx, -T.ry, -T.rz], u0 = [T.ux, T.uy, T.uz];   // r0＝畫面右方
+  if (cam.gaze && !cam.gaze.alive) { cam.gaze = null; cam.brec = true; }
+  const g = cam.gaze;
+  if (g && !held) {                                                   // 注視：視線持續追著目標（超出轉頭範圍時停在邊界）
+    const dx = g.px - e[0], dy = g.py - e[1], dz = g.pz - e[2], x = dx * r0[0] + dy * r0[1] + dz * r0[2], y = dx * u0[0] + dy * u0[1] + dz * u0[2], z = dx * f0[0] + dy * f0[1] + dz * f0[2];
+    const k = Math.min(1, dt * 4); cam.byaw += (clamp(Math.atan2(x, z), -BR_YAW, BR_YAW) - cam.byaw) * k; cam.bpitch += (clamp(Math.atan2(y, Math.hypot(x, z)), -BR_PD, BR_PU) - cam.bpitch) * k;
+  } else if (!held && (mc || cam.brec)) {                             // 操作中、或要求回正：視線慢慢回到正前方
+    const k = Math.exp(-dt * (mc ? 2.2 : 3)); cam.byaw *= k; cam.bpitch *= k; if (Math.abs(cam.byaw) + Math.abs(cam.bpitch) < .002) cam.brec = false;
+  }
+  // 震動：自艦被擊中、主炮齊射、重型武器照射；立體模式不震（避免不適）
+  if (cam.bHit !== null && T.lastHit > cam.bHit) cam.shake = Math.min(.014, cam.shake + .005);
+  if (T.salvoLeft > 0 && !cam.bSalvo) cam.shake = Math.min(.014, cam.shake + .003);
+  if (T.hvPh === 2) cam.shake = Math.max(cam.shake, .004);
+  cam.bHit = T.lastHit; cam.bSalvo = T.salvoLeft > 0; cam.shake *= Math.exp(-dt * 5);
+  const t = performance.now() / 1000, sk = opt.stereo ? 0 : cam.shake;
+  const ya = cam.byaw + sk * (Math.sin(t * 41) + Math.sin(t * 27 + 2)) * .5, pa = cam.bpitch + sk * (Math.sin(t * 37 + 1) + Math.sin(t * 23 + 4)) * .5;
+  const cy = Math.cos(ya), sy = Math.sin(ya), cp = Math.cos(pa), sp = Math.sin(pa);
+  const fy = [f0[0] * cy + r0[0] * sy, f0[1] * cy + r0[1] * sy, f0[2] * cy + r0[2] * sy];
+  cam.r = [r0[0] * cy - f0[0] * sy, r0[1] * cy - f0[1] * sy, r0[2] * cy - f0[2] * sy];
+  cam.f = [fy[0] * cp + u0[0] * sp, fy[1] * cp + u0[1] * sp, fy[2] * cp + u0[2] * sp]; cam.u = [u0[0] * cp - fy[0] * sp, u0[1] * cp - fy[1] * sp, u0[2] * cp - fy[2] * sp];
+  cam.px = e[0]; cam.py = e[1]; cam.pz = e[2];
+  // 近裁切面：甲板就在眼睛下方，要比平常近；望遠時視野窄、看不到腳下，放遠一點以保持深度精度
+  cam.fov = cam.bfov; cam.near = clamp(T.S.L * .012 * .52 / Math.tan(cam.bfov / 2), .15, 4);
 }
 function cinPick() {
   const c = cam.cin; c.t = fr(7, 12); c.cut = true; c.dead = false;
@@ -2250,6 +2531,7 @@ function cinPick() {
   c.type = 3; c.sub = pk(pool); c.side = Math.random() < .5 ? -1 : 1;
 }
 function camUpdate(dt) {
+  if (cam.mode !== 'bridge') { cam.fov = BASE_FOV; cam.near = 4; }
   if (cam.mode === 'free') {
     const cp = Math.cos(cam.pitch); cam.f = [Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), Math.cos(cam.yaw) * cp]; camBasis();
     let mx = 0, my = 0, mz = 0;
@@ -2274,7 +2556,8 @@ function camUpdate(dt) {
     cam.px = T.px + ox * cam.dist; cam.py = T.py + oy * cam.dist; cam.pz = T.pz + oz * cam.dist; cam.f = [-ox, -oy, -oz];
     if (mc && !drag && !inp.look) { const R = T.radius * 4; let lx = T.px + T.fx * R - cam.px, ly = T.py + T.fy * R - cam.py, lz = T.pz + T.fz * R - cam.pz; const ll = Math.hypot(lx, ly, lz) || 1; cam.f = [lx / ll, ly / ll, lz / ll]; }   // 視線朝艦艏前方
     camBasis();
-  } else {
+  } else if (cam.mode === 'bridge') bridgeCam(dt);
+  else {
     // 導播鏡頭：自動切換環繞主力艦／尾隨空戰艇／全景／舷側視角
     const c = cam.cin; c.t -= dt; if (c.t <= 0) cinPick();
     const S = c.sub;
@@ -2300,20 +2583,23 @@ function camUpdate(dt) {
 }
 const keys = {};
 let drag = null;
-$('follow').addEventListener('pointerdown', e => { const a = e.target && e.target.dataset ? e.target.dataset.act : null; if (!a) return; e.preventDefault(); audioInit(); setCtl(a === 'ctl'); });   // 追蹤面板上的「跟隨／操作」按鈕
+function panelAct(a) { if (a === 'bridge') toggleBridge(); else setCtl(a === 'ctl'); touchRefresh(); }   // 追蹤面板的按鈕：跟隨／操作＝誰來駕駛，艦橋＝切換艦長視角
+$('follow').addEventListener('pointerdown', e => { const a = e.target && e.target.dataset ? e.target.dataset.act : null; if (!a) return; e.preventDefault(); audioInit(); panelAct(a); });   // 追蹤面板上的「跟隨／艦橋／操作」按鈕
 // 由畫面座標選取戰艦；立體模式下依點在左半或右半，換算成該眼的視錐
-function pickShip(mx, my) {
+// 螢幕座標 → 視線（鏡頭空間的 x/y 斜率與眼睛偏移）；立體模式依點在哪半邊決定是哪隻眼
+function scrRay(mx, my) {
   const tn = Math.tan(cam.fov / 2); let W = innerWidth, x = mx, asp = W / innerHeight, sh = 0, eo = 0;
   if (opt.stereo) { const hw = W / 2, R = x >= hw; if (R) x -= hw; W = hw; if (opt.stereo === 1) asp = hw / innerHeight; const re = R !== opt.swap; sh = re ? -stereo.sh : stereo.sh; eo = re ? stereo.eo : -stereo.eo; }   // re＝這半邊顯示的是右眼
-  return pickRay((2 * x / W - 1 + sh) * tn * asp, (1 - 2 * my / innerHeight) * tn, eo);
+  return [(2 * x / W - 1 + sh) * tn * asp, (1 - 2 * my / innerHeight) * tn, eo];
 }
+function pickShip(mx, my) { const q = scrRay(mx, my); return pickRay(q[0], q[1], q[2]); }
 function pickCenter() { return pickRay(0, 0, 0); }          // 畫面中央（立體模式下即兩眼的注視點）
 function pickRay(x, y, eo) {
   const f = cam.f, r = cam.r, u = cam.u, cx = cam.px + r[0] * eo, cy = cam.py + r[1] * eo, cz = cam.pz + r[2] * eo;
   let dx = f[0] + r[0] * x + u[0] * y, dy = f[1] + r[1] * x + u[1] * y, dz = f[2] + r[2] * x + u[2] * y; const l = Math.hypot(dx, dy, dz); dx /= l; dy /= l; dz /= l;
   let best = null, bt = 1e18;
   for (const s of ships) {
-    if (s.gone) continue; const ox = s.px - cx, oy = s.py - cy, oz = s.pz - cz, t = ox * dx + oy * dy + oz * dz; if (t < 0) continue;
+    if (s.gone || (cam.mode === 'bridge' && s === cam.target)) continue; const ox = s.px - cx, oy = s.py - cy, oz = s.pz - cz, t = ox * dx + oy * dy + oz * dz; if (t < 0) continue;
     const rad = Math.max(s.radius * .8, t * .012); if (ox * ox + oy * oy + oz * oz - t * t < rad * rad && t < bt) { bt = t; best = s; }
   }
   return best;
@@ -2329,7 +2615,8 @@ canvas.addEventListener('pointerdown', e => {
 });
 function pinchZoom(k, dpx) {                                          // k＝舊距離／新距離（張開 < 1）；dpx＝兩指距離的變化（像素）
   if (cam.mode === 'cin') toFree();
-  if (cam.mode === 'follow' && cam.target) cam.dist = clamp(cam.dist * k, cam.target.radius * 1.6, 8000);
+  if (cam.mode === 'bridge') cam.bfov = clamp(cam.bfov * k, BR_FMIN, BR_FMAX);           // 艦橋：望遠
+  else if (cam.mode === 'follow' && cam.target) cam.dist = clamp(cam.dist * k, cam.target.radius * 1.6, 8000);
   else { const m = dpx * cam.speed * .006; cam.px += cam.f[0] * m; cam.py += cam.f[1] * m; cam.pz += cam.f[2] * m; }   // 自由巡航：沿視線前進／後退
 }
 canvas.addEventListener('pointermove', e => {
@@ -2339,15 +2626,23 @@ canvas.addEventListener('pointermove', e => {
   if (drag.moved < drag.tap) return;
   if (cam.mode === 'cin') toFree();
   if (cam.mode === 'free') { cam.yaw -= dx * .0032; cam.pitch = clamp(cam.pitch - dy * .0032, -1.55, 1.55); }
+  else if (cam.mode === 'bridge') { const kz = .0032 * cam.bfov / BASE_FOV; bridgeLook(dx * kz, -dy * kz); }   // 艦橋：轉頭（望遠時轉得慢）
   else { cam.oyaw -= dx * .005; cam.opitch = clamp(cam.opitch + dy * .005, -1.5, 1.5); }
 });
 const endDrag = e => {
   ptrs.delete(e.pointerId);
-  if (drag && drag.id === e.pointerId) { if (drag.moved < drag.tap && e.type === 'pointerup') { const s = pickShip(e.clientX, e.clientY); if (s) { follow(s); touchRefresh(); } } drag = null; }
+  if (drag && drag.id === e.pointerId) {
+    if (drag.moved < drag.tap && e.type === 'pointerup') {
+      if (cam.mode === 'bridge') { const ch = conHit(e.clientX, e.clientY); if (ch) { if (ch.act) panelAct(ch.act); } else bridgeTap(pickShip(e.clientX, e.clientY)); }   // 艦橋：控制台螢幕上的按鈕優先
+      else { const s = pickShip(e.clientX, e.clientY); if (s) { follow(s); touchRefresh(); } }
+    }
+    drag = null;
+  }
   if (ptrs.size < 2 && pinch) { pinch = 0; drag = null; }
 };
 canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
-canvas.addEventListener('wheel', e => { e.preventDefault(); const k = Math.exp(clamp(e.deltaY, -200, 200) * .0015); if (cam.mode === 'follow') cam.dist = clamp(cam.dist * k, cam.target.radius * 1.6, 8000); else cam.speed = clamp(cam.speed / k, 30, 5000); }, { passive: false });
+canvas.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || drag) return; const h = cam.mode === 'bridge' ? conHit(e.clientX, e.clientY) : null; canvas.style.cursor = h && h.act ? 'pointer' : ''; });   // 滑鼠移到控制台按鈕上顯示手指游標
+canvas.addEventListener('wheel', e => { e.preventDefault(); const k = Math.exp(clamp(e.deltaY, -200, 200) * .0015); if (cam.mode === 'bridge') cam.bfov = clamp(cam.bfov * k, BR_FMIN, BR_FMAX); else if (cam.mode === 'follow') cam.dist = clamp(cam.dist * k, cam.target.radius * 1.6, 8000); else cam.speed = clamp(cam.speed / k, 30, 5000); }, { passive: false });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; touch.up = touch.down = touch.fire = false; });
 // 手機／平板的瀏覽器只把「手指離開螢幕」算成使用者操作，音效要在這時才能啟動
@@ -2362,6 +2657,7 @@ addEventListener('keydown', e => {
   if (cam.mode === 'cin' && ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) toFree();
   if (c === 'KeyC') toggleCin();
   else if (c === 'KeyG') setCtl(!ctl.ship);
+  else if (c === 'KeyI') toggleBridge();
   else if (c === 'KeyF' && ctl.ship) ctl.sp = performance.now() + 300;                    // 操作中：F＝特殊武器（重型武器／飛彈）
   else if (c === 'Escape') toFree();
   else if (c === 'Tab') followNext(e.shiftKey ? -1 : 1);
@@ -2384,9 +2680,16 @@ addEventListener('keydown', e => {
 });
 // 鍵盤與手把共用的動作
 function toggleCin() { if (cam.mode === 'cin') toFree(); else { ctl.ship = null; cam.mode = 'cin'; cam.target = null; cinPick(); } }
-function followFlag(i) { const F = fleets[i]; follow(F.ships[0].gone ? F.alive[0] : F.ships[0]); }
-function followCenter() { const s = pickCenter() || ships.filter(s => s.alive).sort((a, b) => ((a.px - cam.px) ** 2 + (a.py - cam.py) ** 2 + (a.pz - cam.pz) ** 2) - ((b.px - cam.px) ** 2 + (b.py - cam.py) ** 2 + (b.pz - cam.pz) ** 2))[0]; follow(s); }
-function toggleHelp() { opt.help = !opt.help; $('help').style.display = opt.help ? '' : 'none'; }
+function followFlag(i) { const F = fleets[i]; view(F.ships[0].gone ? F.alive[0] : F.ships[0]); }
+function followCenter() {
+  if (cam.mode === 'bridge') { const t = pickCenter(); if (t) bridgeTap(t); else bridgeTap(null); return; }   // 艦橋中：注視畫面中央的戰艦（沒有則回正）
+  const s = pickCenter() || ships.filter(s => s.alive).sort((a, b) => ((a.px - cam.px) ** 2 + (a.py - cam.py) ** 2 + (a.pz - cam.pz) ** 2) - ((b.px - cam.px) ** 2 + (b.py - cam.py) ** 2 + (b.pz - cam.pz) ** 2))[0]; follow(s); }
+function toggleHelp() {
+  if (CON.cls) {                                                     // 艦橋且控制台螢幕在視野內：說明面板預設收起（以免蓋住螢幕），H 另外控制
+    const v = opt.help && CON.help; CON.help = !v; if (!v && !opt.help) { opt.help = true; $('help').style.display = ''; } $('hud').classList.toggle('brh', CON.help); return;
+  }
+  opt.help = !opt.help; $('help').style.display = opt.help ? '' : 'none';
+}
 function toggleMap() { opt.map = !opt.map; $('map').style.display = opt.map ? '' : 'none'; }
 function toggleSwap() { opt.swap = !opt.swap; saveStereo(); hudLayout(); showHint(stereoLabel(), 3.5); }
 function stepDepth(d) { opt.depth = clamp(opt.depth + d, 0, DEPTH_PCT.length - 1); saveStereo(); showHint(stereoLabel(), 2.5); }
@@ -2429,6 +2732,7 @@ function padPoll(dt) {
     if (hit(PB.X)) { opt.markers = !opt.markers; pad.combo = true; }
     if (hit(PB.A)) { toggleMap(); pad.combo = true; }
     if (hit(PB.B)) { audioToggle(); showHint(`音效：${audio.on ? '開' : '關'}`, 2); pad.combo = true; }
+    if (hit(PB.RS)) { setText(!opt.text); pad.combo = true; }
   } else {
     if (pad.pb[PB.BACK]) { if (!pad.combo) camOverview(); pad.combo = false; }           // 放開 Back：沒搭配其他鍵才算「全景」
     if (hit(PB.START)) opt.paused = !opt.paused;
@@ -2439,7 +2743,7 @@ function padPoll(dt) {
     if (hit(PB.LB) || hit(PB.RB)) followNext(hit(PB.LB) ? -1 : 1);
     if (hit(PB.UP) || hit(PB.DOWN)) { stepTime(hit(PB.UP) ? 1 : -1); showHint(`時間倍率 ${TSCALE[opt.tsIdx]}×`, 1.5); }
     if (hit(PB.LEFT) || hit(PB.RIGHT)) followFlag(hit(PB.LEFT) ? 0 : 1);
-    if (hit(PB.RS)) setText(!opt.text);
+    if (hit(PB.RS)) toggleBridge();
   }
   pad.fire = !!ctl.ship && pad.b[PB.A] && !pad.b[PB.BACK]; pad.boost = pad.b[PB.LS];
   // 震動回饋：自己操作的戰艦主炮齊射、重型武器發射、受到攻擊
@@ -2463,10 +2767,14 @@ function inputPoll(dt) {
   // 導播鏡頭中推動搖桿或 ▲▼ 會切回自由巡航
   if (cam.mode === 'cin' && (inp.look || inp.lx || inp.ly || inp.lt || inp.rt)) toFree();
   // 右搖桿：視角（和滑鼠拖曳同方向）
+  const bo = cam.mode === 'bridge' && !ctl.ship;                     // 艦橋觀戰（非操作）：左搖桿／觸控搖桿也用來轉頭
+  if (bo && (inp.lx || inp.ly)) { inp.rx = clamp(inp.rx + inp.lx, -1, 1); inp.ry = clamp(inp.ry + inp.ly, -1, 1); inp.look = true; }
   if (inp.look) {
     if (cam.mode === 'free') { cam.yaw -= inp.rx * 2 * dt; cam.pitch = clamp(cam.pitch - inp.ry * 1.6 * dt, -1.55, 1.55); }
+    else if (cam.mode === 'bridge') { const kz = dt * cam.bfov / BASE_FOV; bridgeLook(inp.rx * 1.8 * kz, -inp.ry * 1.4 * kz); }
     else { cam.oyaw -= inp.rx * 2.4 * dt; cam.opitch = clamp(cam.opitch + inp.ry * 2 * dt, -1.5, 1.5); }
   }
+  if (bo) { const z = (inp.lt - inp.rt) * 1.4 * dt; if (z) cam.bfov = clamp(cam.bfov * Math.exp(z), BR_FMIN, BR_FMAX); }   // 艦橋：RT 望遠、LT 拉回
   // 追蹤（非操作）時：RT・▲＝拉近、LT・▼＝拉遠，搖桿上下也可拉近／拉遠
   if (cam.mode === 'follow' && !ctl.ship && cam.target) { const z = (inp.lt - inp.rt + inp.ly) * 1.6 * dt; if (z) cam.dist = clamp(cam.dist * Math.exp(z), cam.target.radius * 1.6, 8000); }
 }
@@ -2477,7 +2785,7 @@ function inputPoll(dt) {
 // ☰ 選單放其餘所有功能與說明。動作按鈕在按下瞬間觸發；選單按鈕用 click（可以捲動選單而不誤觸，全螢幕與音效也需要 click 才被瀏覽器允許）
 const touch = { on: false, ctrls: true, jx: 0, jy: 0, up: false, down: false, fire: false, boost: false, joyId: null, menu: false, lab: '' };
 const TMENU = [
-  ['鏡頭', [['ov', '全景'], ['free', '自由巡航'], ['cin', '導播鏡頭'], ['fc', '追蹤中央'], ['prev', '上一艘'], ['next', '下一艘'], ['f0', '帝國旗艦'], ['f1', '聯邦旗艦']]],
+  ['鏡頭', [['bridge', '艦橋', () => [cam.mode === 'bridge' ? '開' : '關', cam.mode === 'bridge']], ['ov', '全景'], ['free', '自由巡航'], ['cin', '導播鏡頭'], ['fc', '追蹤中央'], ['prev', '上一艘'], ['next', '下一艘'], ['f0', '帝國旗艦'], ['f1', '聯邦旗艦']]],
   ['時間', [['pause', '暫停', () => [opt.paused ? '暫停中' : '進行中', opt.paused]], ['ts-', '減慢', () => [TSCALE[opt.tsIdx] + '×']], ['ts+', '加快', () => [TSCALE[opt.tsIdx] + '×']]]],
   ['顯示與音效', [['mk', '戰術標記', () => [opt.markers ? '開' : '關', opt.markers]], ['map', '雷達', () => [opt.map ? '開' : '關', opt.map]], ['text', '畫面資訊', () => [opt.text ? '顯示' : '隱藏', opt.text]],
     ['snd', '音效', () => [audio.on ? '開' : '關', audio.on]], ['gun', '主炮音色', () => [GUN_SND[opt.gun][0]]], ['fs', '全螢幕', () => { const f = !!(document.fullscreenElement || document.webkitFullscreenElement); return [f ? '開' : '關', f]; }],
@@ -2502,6 +2810,7 @@ function touchAct(a) {
   else if (a === 'close') menuOpen(false);
   else if (a === 'boost') touch.boost = !touch.boost;
   else if (a === 'fc') followCenter();
+  else if (a === 'bridge') toggleBridge();
   else if (a === 'ctl') setCtl(!ctl.ship);
   else if (a === 'cin') toggleCin();
   else if (a === 'free') toFree();
@@ -2530,11 +2839,24 @@ const tShow = (id, on, d) => { const e = $(id).style, v = on ? (d || 'flex') : '
 function touchRefresh() {
   if (!touch.on) return;
   const c = touch.ctrls && !pad.on, T = ctl.ship && ctl.ship.alive ? ctl.ship : null, fol = cam.mode === 'follow', sn = T ? (T.hv ? (T.team ? '光矛' : '巨砲') : T.S.mis ? '飛彈' : '') : '';
-  tShow('tjoy', c, 'block'); tShow('tud', c); tShow('tboost', c && cam.mode === 'free'); tShow('tobs', c && !T, 'grid'); tShow('tman', c && !!T);
+  const bo = cam.mode === 'bridge' && !T;                           // 艦橋觀戰：只留「艦橋」與 ☰（轉頭用拖曳、望遠用雙指），把畫面下方讓給控制台螢幕
+  if (bo) { touch.jx = touch.jy = 0; touch.up = touch.dn = false; $('tknob').style.transform = ''; }
+  tShow('tjoy', c && !bo, 'block'); tShow('tud', c && !bo); tShow('tbr', c); $('tbr').classList.toggle('act', cam.mode === 'bridge'); tShow('tboost', c && cam.mode === 'free'); tShow('tobs', c && !T, 'grid'); $('tobs').style.visibility = bo ? 'hidden' : ''; tShow('tman', c && !!T);   // 觀戰按鈕只隱形不收起：「艦橋」「☰」留在原位
+  conBand();
   const lab = (T ? '推進,逆噴' : fol ? '拉近,拉遠' : '上升,下降') + '|' + sn + '|' + (T && T.S.main ? 1 : 0);
   if (lab !== touch.lab) { touch.lab = lab; const L = lab.split('|')[0].split(','); $('tup').lastChild.textContent = L[0]; $('tdn').lastChild.textContent = L[1]; $('tsp').innerHTML = sn ? `特殊<small>${sn}</small>` : ''; }
   if (T) { tShow('tsp', !!sn); tShow('tfire', !!T.S.main); }
   $('tboost').classList.toggle('act', touch.boost);
+}
+// 畫面下方觸控按鈕佔用的範圍（比例 0..1）：[左側按鈕右緣, 右側按鈕左緣, 最高按鈕的上緣]，供控制台螢幕避開
+function conBand() {
+  let L = 0, R = 1, Tp = 1; const W = innerWidth, H = innerHeight;
+  if (touch.on && touch.ctrls && !pad.on && !opt.stereo) for (const e of [$('tjoy'), $('tud'), $('tboost'), ...$('tact').children]) {
+    if (e.style.display === 'none' || e.style.visibility === 'hidden') continue; const r = e.getBoundingClientRect(); if (!r.width || r.bottom < H * .55) continue;
+    if (r.left + r.width / 2 < W / 2) L = Math.max(L, (r.right + 10) / W); else R = Math.min(R, (r.left - 10) / W);
+    Tp = Math.min(Tp, (r.top - 8) / H);
+  }
+  CON.band = [L, R, Tp];
 }
 (() => {
   const el = $('touch'), joy = $('tjoy'), knob = $('tknob');
@@ -2620,8 +2942,28 @@ function drawJets(s) {
     }
   }
 }
+// 損傷點的繪製：火光（帶白熱火心、閃爍，並成為照亮周圍艦體的橘色光源）＋ 沿破口法線噴出的白色氣流（艙內空氣外洩）
+function drawDmgPts(o, ox, oy, oz, L) {
+  const D = o.dp, t = simTime;
+  for (let i = 0; i < D.length; i++) {
+    const p = D[i], wx = ox + o.rx * p.x + o.ux * p.y + o.fx * p.z, wy = oy + o.ry * p.x + o.uy * p.y + o.fy * p.z, wz = oz + o.rz * p.x + o.uz * p.y + o.fz * p.z;
+    const nx = o.rx * p.nx + o.ux * p.ny + o.fx * p.nz, ny = o.ry * p.nx + o.uy * p.ny + o.fy * p.nz, nz = o.rz * p.nx + o.uz * p.ny + o.fz * p.nz;
+    const fk = .72 + .28 * Math.sin(t * 13 + p.ph) * Math.sin(t * 5.3 + p.ph * 1.7), b = L * .004;
+    if (p.fire > .02) {
+      const f = Math.min(1, p.fire), sz = L * .013 * (.45 + f) * fk;
+      putSpr(wx + nx * b, wy + ny * b, wz + nz * b, sz, 1.7, .52, .13, f * (.45 + .55 * fk), 0, .45);
+      putSpr(wx + nx * b, wy + ny * b, wz + nz * b, sz * .38, 2.6, 1.7, .8, f * fk, 0, .25);
+      lightCand(wx + nx * L * .03, wy + ny * L * .03, wz + nz * L * .03, f * fk, .4 * f * fk, .1 * f * fk, L * .15 * (.5 + f));
+    }
+    if (p.vent > .02) {
+      const v = Math.min(1, p.vent), j = .3, ex = nx + fr(-j, j), ey = ny + fr(-j, j), ez = nz + fr(-j, j), el = Math.hypot(ex, ey, ez) || 1;
+      putJet(wx, wy, wz, ex / el, ey / el, ez / el, L * .1 * (.35 + v), L * .013 * (.4 + v), v * .7);
+    }
+  }
+}
 function fillScene() {
-  for (const g of MESH.all) g.n = 0; sprN = 0; beamN = 0; shN = 0;
+  for (const g of MESH.all) g.n = 0; for (const g of MESH.wr) g.n = 0; sprN = 0; beamN = 0; shN = 0; LSEL.n = 0;
+  if (cam.mode === 'bridge' && cam.target && cam.target.alive) { const T = cam.target, e = bridgeEye(T); putInst(MESH.bridge[T.team], e[0], e[1], e[2], T.S.L / 100, T.qx, T.qy, T.qz, T.qw, 0, 0, 0, .37); }
   for (let i = 0; i < ships.length; i++) {
     const s = ships[i]; if (s.gone) continue;
     putInst(MESH.ship[s.team][s.cls], s.px, s.py, s.pz, 1, s.qx, s.qy, s.qz, s.qw, s.alive ? .06 + .94 * s.thrust : s.thrust, s.flash, s.dmgVis, s.seed);   // 存活時噴口保有怠速微光
@@ -2634,6 +2976,8 @@ function fillScene() {
       putBeam(ex, ey, ez, e[3] * .8, ex - s.fx * len, ey - s.fy * len, ez - s.fz * len, .25 + .55 * k, c[0], c[1], c[2], 1);
     }
     { const jx = s.px - cam.px, jy = s.py - cam.py, jz = s.pz - cam.pz, j2 = jx * jx + jy * jy + jz * jz, jl = 420 + s.S.L * 14; if (s.alive && j2 < jl * jl) drawJets(s); if (j2 < 9e6) drawTurrets(s); }
+    if (s.dp.length) { const dx = s.px - cam.px, dy = s.py - cam.py, dz = s.pz - cam.pz; if (dx * dx + dy * dy + dz * dz < 1.2e7) drawDmgPts(s, s.px, s.py, s.pz, s.S.L); }
+    if (s.hvB && s.hvPh === 2) { const B = s.hvB, c = TEAM[s.team].beam; lightCand(B.x1, B.y1, B.z1, c[0] * 2.2 + .5, c[1] * 2.2 + .5, c[2] * 2.2 + .5, 150); lightCand(B.x0, B.y0, B.z0, c[0] * 1.8 + .4, c[1] * 1.8 + .4, c[2] * 1.8 + .4, s.S.L * .5); }   // 光矛的照射點與發射口
     if (s.hvPh && s.alive) {                                                    // 重型武器蓄能／照射中的艦艏光芒
       const b = s.meta.bow, bx = s.px + s.fx * b, by = s.py + s.fy * b, bz = s.pz + s.fz * b, c = TEAM[s.team].slug || TEAM[s.team].beam, k = s.hvPh === 1 ? 1 - s.hvT / s.hv.charge : 1.25, R = s.S.L * .055;
       putSpr(bx, by, bz, R * (.3 + 1.5 * k) * (.9 + .2 * Math.random()), c[0] + .3, c[1] + .3, c[2] + .3, .4 + 1.3 * k, 0, 2); if (k > .4) putSpr(bx, by, bz, R * 6 * k, c[0], c[1], c[2], .45 * k, 2, 0);
@@ -2666,7 +3010,13 @@ function fillScene() {
     for (let j = i0; j < n; j++) { const o = j * 7, g = simTime - tr[o + 3], a = .5 * Math.max(0, 1 - g / MS.trail), qx = tr[o] + tr[o + 4] * g, qy = tr[o + 1] + tr[o + 5] * g, qz = tr[o + 2] + tr[o + 6] * g; if (pa > .004) putBeam(px, py, pz, .3 * ks, qx, qy, qz, pa, c0, c1, c2, 2 + Math.min(.99, a / pa)); px = qx; py = qy; pz = qz; pa = a; }
   }
   for (let i = 0; i < obst.length; i++) {
-    const o = obst[i]; putInst(o.g, o.px, o.py, o.pz, o.sc, o.qx, o.qy, o.qz, o.qw, o.pa, o.flash, o.pc, o.seed);
+    const o = obst[i];
+    if (o.sub === 4) {                                                          // 斷艦殘骸：模型原點＝重心往回推 zc；instance 參數＝斷面位置、保留側×(1＋餘溫)、焦黑度、亂數
+      const k = o.zc, ox = o.px - o.fx * k, oy = o.py - o.fy * k, oz = o.pz - o.fz * k; putInst(o.g, ox, oy, oz, 1, o.qx, o.qy, o.qz, o.qw, o.cut, o.side * (1 + o.heat), o.dmg, o.seed);
+      if (o.dp.length) { const dx = o.px - cam.px, dy = o.py - cam.py, dz = o.pz - cam.pz; if (dx * dx + dy * dy + dz * dz < 1.2e7) drawDmgPts(o, ox, oy, oz, SPEC[o.cls].L); }
+      continue;
+    }
+    putInst(o.g, o.px, o.py, o.pz, o.sc, o.qx, o.qy, o.qz, o.qw, o.pa, o.flash, o.pc, o.seed);
     if (o.fast) putBeam(o.px, o.py, o.pz, o.radius * .7, o.px - o.vx * .28, o.py - o.vy * .28, o.pz - o.vz * .28, .4, .95, .62, .36, 2.05);          // 流星的尾跡
   }
   for (let i = 0; i < zones.length; i++) {
@@ -2686,6 +3036,7 @@ function fillScene() {
     if (P.cool[i]) putSpr(P.x[i], P.y[i], P.z[i], size, P.r[i] * t, P.g[i] * t * t, P.b[i] * t * t * t, 1, P.shape[i], .9);
     else putSpr(P.x[i], P.y[i], P.z[i], size, P.r[i], P.g[i], P.b[i], P.shape[i] === 1 ? t * t : t, P.shape[i], P.shape[i] === 0 ? .8 : 0);
   }
+  { const D = LT.d; for (let i = 0; i < LT.n; i++) { const o = i * 12, f = D[o + 10] / D[o + 11], k = f * f; lightCand(D[o], D[o + 1], D[o + 2], D[o + 6] * k, D[o + 7] * k, D[o + 8] * k, D[o + 9]); } }   // 閃光（隨壽命以平方衰減）
   for (let i = 0; i < beams.length; i++) { const b = beams[i], t = b.life / b.max; putBeam(b.x0, b.y0, b.z0, b.w * (.55 + .45 * t), b.x1, b.y1, b.z1, Math.min(1, t * 1.7), b.r, b.g, b.b); }
   for (let i = 0; i < bolts.length; i++) {
     // 曳光的尾端不會超出炮口：長度 = min(固定長度, 已飛行距離)，方向取相對於射手的飛行方向 → 曳光從炮口「長出來」，不會從炮塔後方冒出
@@ -2706,18 +3057,19 @@ const STEREO_ZH = ['關', '全寬左右', '半寬左右'], DEPTH_PCT = [.5, .8, 
 const stereo = { D: 1500, Dt: 1500, scanT: 0, sh: 0, eo: 0 };
 // 注視距離：追蹤時為目標距離；導播鏡頭為拍攝對象；自由巡航為畫面中央的戰艦（沒有則為戰場中心在視線上的距離）。平滑變化避免深度跳動
 function stereoFocus(dt) {
-  if (cam.mode === 'follow' && cam.target) stereo.Dt = cam.dist;
+  if (cam.mode === 'bridge' && cam.target) stereo.Dt = cam.target.S.L * .03;
+  else if (cam.mode === 'follow' && cam.target) stereo.Dt = cam.dist;
   else if (cam.mode === 'cin' && cam.cin.type !== 2 && cam.cin.sub) { const S = cam.cin.sub; stereo.Dt = Math.hypot(S.px - cam.px, S.py - cam.py, S.pz - cam.pz); }
   else if ((stereo.scanT -= dt) <= 0) {
     stereo.scanT = .25; const t = pickCenter(), f = cam.f;
     if (t) stereo.Dt = (t.px - cam.px) * f[0] + (t.py - cam.py) * f[1] + (t.pz - cam.pz) * f[2];
     else { const b = battleCenter(), d = (b[0] - cam.px) * f[0] + (b[1] - cam.py) * f[1] + (b[2] - cam.pz) * f[2]; stereo.Dt = d > 200 ? d : 2000; }
   }
-  stereo.Dt = clamp(stereo.Dt, 40, 9000); stereo.D += (stereo.Dt - stereo.D) * Math.min(1, dt * 2.5);
+  stereo.Dt = clamp(stereo.Dt, cam.mode === 'bridge' ? .3 : 40, 9000); stereo.D += (stereo.Dt - stereo.D) * Math.min(1, dt * 2.5);
 }
 function render(tReal) {
   const w = rt.w, h = rt.h, tn = Math.tan(cam.fov / 2), sp = opt.stereo ? 1 : 0;
-  fillScene();
+  fillScene(); conLayout(opt.stereo === 1 ? (w >> 1) / h : w / h);
   gl.bindFramebuffer(gl.FRAMEBUFFER, rt.msaa ? rt.msFbo : rt.sceneFbo); gl.viewport(0, 0, w, h);
   gl.depthMask(true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   const fl = field.flareT > 0 ? Math.pow(field.flareT / 9, .7) : 0;   // 恆星閃焰強度（恆星變大變亮、艦艇受光增強、畫面過曝）
@@ -2745,7 +3097,7 @@ function render(tReal) {
 // 畫一個視角（單眼或立體的其中一眼）：x0/vw=視埠水平位置與寬度、asp=投影長寬比、eo=眼睛沿鏡頭右方的偏移、sh=視錐水平位移
 function drawView(x0, vw, h, asp, eo, sh, fl, first) {
   const tn = Math.tan(cam.fov / 2), f = cam.f, r = cam.r, u = cam.u, cp = [cam.px + r[0] * eo, cam.py + r[1] * eo, cam.pz + r[2] * eo];
-  const P = perspective(cam.fov, asp, 4, 60000), PS = perspective(cam.fov, asp, 100, 600000); P[8] = sh; PS[8] = sh;
+  const P = perspective(cam.fov, asp, cam.near, 60000), PS = perspective(cam.fov, asp, 100, 600000); P[8] = sh; PS[8] = sh;
   const V0 = [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, 0, 0, 0, 1], V = V0.slice();
   V[12] = -(r[0] * cp[0] + r[1] * cp[1] + r[2] * cp[2]); V[13] = -(u[0] * cp[0] + u[1] * cp[1] + u[2] * cp[2]); V[14] = f[0] * cp[0] + f[1] * cp[1] + f[2] * cp[2];
   const VP = mul4(P, V), VPS = mul4(PS, V), VPr = mul4(PS, V0), pix = 2 * tn / h;
@@ -2777,15 +3129,27 @@ function drawView(x0, vw, h, asp, eo, sh, fl, first) {
   }
   // 艦艇（不透明，instanced）
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
-  p = PG.ship; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, VP); U3(p.u.uCam, cp);
+  const hullUni = p => {                                              // 船殼著色器（一般／斷艦殘骸兩個版本）共用的 uniform
+    gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, VP); U3(p.u.uCam, cp); gl.uniform1f(p.u.uHideR, cam.mode === 'bridge' && cam.target ? cam.target.S.L * .06 : 0);
+    gl.uniform1i(p.u.uHA, 0); gl.uniform1i(p.u.uHN, 1); gl.uniform1i(p.u.uCube, 2); U3(p.u.uSun, env.sun); gl.uniform3f(p.u.uSunCol, env.sunCol[0] * (1 + 1.8 * fl), env.sunCol[1] * (1 + 1.6 * fl), env.sunCol[2] * (1 + 1.3 * fl)); U3(p.u.uAmb, env.amb); U3(p.u.uFill, env.fill); U3(p.u.uPlCol, env.plCol); gl.uniform4f(p.u.uPl, env.planetPos[0], env.planetPos[1], env.planetPos[2], env.planetR);
+    gl.uniform1f(p.u.uTime, simTime); gl.uniform1i(p.u.uLN, LSEL.n); if (LSEL.n) { gl.uniform4fv(p.u['uLP[0]'], LSEL.p); gl.uniform4fv(p.u['uLC[0]'], LSEL.c); }
+  };
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hullTex.a); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, hullTex.n); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_CUBE_MAP, sky.tex); gl.activeTexture(gl.TEXTURE0);
-  gl.uniform1i(p.u.uHA, 0); gl.uniform1i(p.u.uHN, 1); gl.uniform1i(p.u.uCube, 2); U3(p.u.uSun, env.sun); gl.uniform3f(p.u.uSunCol, env.sunCol[0] * (1 + 1.8 * fl), env.sunCol[1] * (1 + 1.6 * fl), env.sunCol[2] * (1 + 1.3 * fl)); U3(p.u.uAmb, env.amb); U3(p.u.uFill, env.fill); U3(p.u.uPlCol, env.plCol); gl.uniform4f(p.u.uPl, env.planetPos[0], env.planetPos[1], env.planetPos[2], env.planetR);
+  p = PG.ship; hullUni(p);
   let tris = 0;
   for (const g of MESH.all) {
     if (!g.n) continue; gl.bindVertexArray(g.vao); gl.bindBuffer(gl.ARRAY_BUFFER, g.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, g.inst, 0, g.n * 12);
     gl.uniform1f(p.u.uPanel, g.panel); U3(p.u.uLamp, g.lamp); gl.drawArraysInstanced(gl.TRIANGLES, 0, g.nv, g.n); tris += g.nv / 3 * g.n;
   }
+  if (MESH.wr.some(g => g.n)) {                                       // 斷艦殘骸（裁切斷面的著色器版本）
+    p = PG.wreck; hullUni(p);
+    for (const g of MESH.wr) {
+      if (!g.n) continue; gl.bindVertexArray(g.vao); gl.bindBuffer(gl.ARRAY_BUFFER, g.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, g.inst, 0, g.n * 12);
+      gl.uniform1f(p.u.uPanel, g.panel); U3(p.u.uLamp, g.lamp); gl.uniform1f(p.u.uCutJ, g.cutJ); gl.drawArraysInstanced(gl.TRIANGLES, 0, g.nv, g.n); tris += g.nv / 3 * g.n;
+    }
+  }
   if (first) MESH.tris = 0; MESH.tris += tris;
+  if (CON.on) conDraw3D(VP);                                         // 艦橋控制台螢幕（不透明、自發光）
   // 護盾、光束與粒子（加算混合）
   gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   if (shN) { p = PG.shield; gl.useProgram(p.p); gl.bindVertexArray(shG.vao); gl.uniformMatrix4fv(p.u.uVP, false, VP); U3(p.u.uCam, cp); U3(p.u.uC0, TEAM[0].shield); U3(p.u.uC1, TEAM[1].shield); gl.bindBuffer(gl.ARRAY_BUFFER, shG.ib); gl.bufferSubData(gl.ARRAY_BUFFER, 0, shData, 0, shN * 16); gl.drawArraysInstanced(gl.TRIANGLES, 0, shSph.length / 3, shN); }
@@ -2809,7 +3173,7 @@ function showBanner(t1, t2, color, dur) { $('b1').textContent = t1; $('b1').styl
 // 兩份 HUD 稍微往內錯開（交叉視差），看起來浮在戰場前方
 const hud2 = document.createElement('div'); hud2.id = 'hud2'; document.body.insertBefore(hud2, $('err'));
 const map2 = document.createElement('canvas'); map2.id = 'map'; map2.width = map2.height = 400; const map2Ctx = map2.getContext('2d');
-hud2.addEventListener('pointerdown', e => { const a = e.target && e.target.dataset ? e.target.dataset.act : null; if (!a) return; e.preventDefault(); audioInit(); setCtl(a === 'ctl'); });
+hud2.addEventListener('pointerdown', e => { const a = e.target && e.target.dataset ? e.target.dataset.act : null; if (!a) return; e.preventDefault(); audioInit(); panelAct(a); });
 let mirT = 0;
 function hudLayout() {
   const W = innerWidth, H = innerHeight, ew = W / 2, q = opt.stereo === 2 ? .5 : 1, k = Math.min(1, ew / q / 900, H / 520);
@@ -2819,7 +3183,7 @@ function hudLayout() {
     el.style.cssText = `display:block;inset:auto;left:${i * ew + d}px;top:0;width:${ew / q / k}px;height:${H / k}px;transform:scale(${q * k},${k});transform-origin:0 0;overflow:hidden`;
   });
 }
-addEventListener('resize', hudLayout);
+addEventListener('resize', () => { hudLayout(); conBand(); });
 function hudMirror() {
   const H = $('hud'), c = H.cloneNode(true), m = c.querySelector('#map');
   hud2.className = H.className; map2.style.cssText = $('map').style.cssText;
@@ -2847,21 +3211,22 @@ function hudUpdate() {
     $('det' + t).textContent = `艦艇 ${String(F.alive.length).padStart(3)}/${F.total}｜` + SPEC.map((S, i) => S.ab + c[i]).join(' ') + `｜艇 ${F.fightersAlive}`;
   }
   $('clock').textContent = fmtT(simTime);
-  const d = Math.hypot(fleets[0].cx - fleets[1].cx, fleets[0].cy - fleets[1].cy, fleets[0].cz - fleets[1].cz);
-  let st;
-  if (battle.over) { const left = Math.max(0, 45 - (performance.now() - battle.overReal) / 1000); st = `戰鬥結束・${left.toFixed(0)} 秒後重新開戰`; }
-  else if (opt.paused) st = '暫停中';
-  else st = (d > 2300 ? '兩軍接近中' : d > 900 ? '砲戰中' : '近距離混戰') + `・距離 ${(d / 100).toFixed(1)} 千公里`;
-  $('status').textContent = st;
-  const modeZh = { free: '自由巡航', follow: '追蹤', cin: '導播鏡頭' }[cam.mode];
+  $('status').textContent = battleStatus();
+  const modeZh = { free: '自由巡航', follow: '追蹤', cin: '導播鏡頭', bridge: '艦橋' }[cam.mode];
   $('info').innerHTML = `FPS ${stat.fps.toFixed(0)}（最低 ${stat.minFps.toFixed(0)}）<br>解析度 ${canvas.width}×${canvas.height}${rt.msaa ? ' MSAA' : ''}${rt.hdr ? ' HDR' : ''}<br>時間倍率 ${TSCALE[opt.tsIdx]}×　鏡頭：${modeZh}<br>巡航速度 ${cam.speed.toFixed(0)}　三角形 ${(MESH.tris / 1000).toFixed(0)}k<br>粒子 ${PT.n}　光束 ${beams.length + bolts.length}　飛彈 ${missiles.length}<br>戰局編號 ${battle.seed}　戰場：${field.desc}　音效：${audioLabel()}　主炮音色：${GUN_SND[opt.gun][0]}${opt.stereo ? `<br>立體：${STEREO_ZH[opt.stereo]}${opt.swap ? '・對調' : ''}　深度 ${opt.depth + 1}　注視距離 ${stereo.D.toFixed(0)}` : ''}${pad.on ? `<br>手把：${pad.name}` : ''}`;
   if (evDirty) { evDirty = false; $('feed').innerHTML = events.slice(-9).map(e => `<div class="${e.team < 0 ? 'tn' : 't' + e.team}">[${fmtT(e.t)}] ${e.text}</div>`).join(''); }
-  const fp = $('follow'), T = cam.mode === 'follow' ? cam.target : (cam.mode === 'cin' && cam.cin.type !== 2 ? cam.cin.sub : null);
+  const fp = $('follow'), T = cam.mode === 'follow' || cam.mode === 'bridge' ? cam.target : (cam.mode === 'cin' && cam.cin.type !== 2 ? cam.cin.sub : null);
   if (T && T.kind !== 2) {
     fp.style.display = 'block'; const col = TEAM[T.team].css;
     if (T.kind === 0) {
       const mc = T === ctl.ship; let h = `<span style="color:${col}">${TEAM[T.team].short} ${T.S.zh}「${T.name}」</span>${T.alive ? '' : '　<span style="color:#ff6">沉沒中</span>'}${T.ion ? '　<span style="color:#c9a0ff">離子雲內</span>' : ''}<br>船體 ${(100 * T.hull / T.hullMax).toFixed(0)}%　護盾 ${(100 * T.shield / T.shieldMax).toFixed(0)}%　速度 ${Math.hypot(T.vx, T.vy, T.vz).toFixed(0)}　擊沉 ${T.kills}` + (T.target ? `<br>目標：${T.target.S.zh}「${T.target.name}」 距離 ${(T.tdist / 100).toFixed(1)}` : (mc ? '<br>目標：無（把艦艏轉向敵艦）' : ''));
-      if (T.alive && cam.mode === 'follow') h += `<br><span class="btn${mc ? '' : ' on'}" data-act="follow">跟隨</span><span class="btn${mc ? ' on' : ''}" data-act="ctl">操作</span>`;
+      const br = cam.mode === 'bridge';
+      if (T.alive && (cam.mode === 'follow' || br)) h += `<br><span class="btn${mc ? '' : ' on'}" data-act="follow">跟隨</span><span class="btn${br ? ' on' : ''}" data-act="bridge">艦橋</span><span class="btn${mc ? ' on' : ''}" data-act="ctl">操作</span>`;
+      if (br && T.alive) {                                            // 艦橋讀數：航向／俯仰（世界座標）、望遠倍率、注視對象
+        const hd = ((Math.atan2(T.fx, T.fz) / DEG) % 360 + 360) % 360, pt = Math.asin(clamp(T.fy, -1, 1)) / DEG, zm = BASE_FOV / cam.bfov;
+        const by = Math.round(cam.byaw / DEG), bp = Math.round(cam.bpitch / DEG), lk = (by ? (by > 0 ? '右' : '左') + Math.abs(by) + '°' : '') + (bp ? (bp > 0 ? '上' : '下') + Math.abs(bp) + '°' : '');   // 轉頭角度（相對艦艏）
+        h += `<br>艦橋視角　航向 ${hd.toFixed(0).padStart(3, '0')}°　俯仰 ${pt >= 0 ? '+' : ''}${pt.toFixed(0)}°` + (lk ? `　視線 ${lk}` : '') + (zm > 1.05 ? `　望遠 ×${zm.toFixed(1)}` : '') + (cam.gaze ? `　注視「${cam.gaze.name}」` : '');
+      }
       if (mc) {
         const sn = T.hv ? (T.team ? '聚能光矛' : '艦首巨砲') : T.S.mis ? '飛彈' : '', sc = T.hv ? (T.hvPh ? '發射中' : T.hvCd > 0 ? `${T.hvCd.toFixed(0)} 秒` : '就緒') : T.S.mis ? (T.misLeft > 0 ? '發射中' : T.misCd > 0 ? `${T.misCd.toFixed(0)} 秒` : '就緒') : '';
         const ms = T.salvoLeft > 0 ? '射擊中' : T.mainCd > 0 ? '裝填' : '就緒';
@@ -2874,19 +3239,178 @@ function hudUpdate() {
     else fp.innerHTML = `<span style="color:${col}">${TEAM[T.team].short} ${T.name}</span><br>速度 ${Math.hypot(T.vx, T.vy, T.vz).toFixed(0)}　魚雷 ${T.torps}　擊墜 ${T.kills}`;
   } else fp.style.display = 'none';
 }
-function drawMap() {
-  const c = mapCtx, W = 400, b = battleCenter(), d = Math.hypot(fleets[0].cx - fleets[1].cx, fleets[0].cz - fleets[1].cz), ext = Math.max(1700, d * .6 + 1100), k = W / 2 / ext;
-  c.clearRect(0, 0, W, W); c.strokeStyle = 'rgba(120,170,255,.18)'; c.lineWidth = 1;
-  for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(i * 100, 0); c.lineTo(i * 100, W); c.moveTo(0, i * 100); c.lineTo(W, i * 100); c.stroke(); }
-  for (const z of zones) { if (z.type !== 'ion') continue; c.strokeStyle = 'rgba(190,140,255,.7)'; c.fillStyle = 'rgba(150,90,230,.16)'; c.beginPath(); c.arc((z.px - b[0]) * k + 200, (z.pz - b[2]) * k + 200, z.R * k, 0, TAU); c.fill(); c.stroke(); }   // 離子雲
-  c.fillStyle = 'rgba(255,70,50,.8)'; for (const m of mines) c.fillRect((m.px - b[0]) * k + 199, (m.pz - b[2]) * k + 199, 2, 2);                                                         // 雷區
-  c.fillStyle = 'rgba(170,165,155,.55)'; for (const o of obstBig) { const z = Math.max(2.5, o.radius * k * 2); c.fillRect((o.px - b[0]) * k + 200 - z / 2, (o.pz - b[2]) * k + 200 - z / 2, z, z); }   // 大型障礙物
-  for (const f of fighters) { c.fillStyle = f.team ? 'rgba(120,220,255,.6)' : 'rgba(255,170,130,.6)'; c.fillRect((f.px - b[0]) * k + 199, (f.pz - b[2]) * k + 199, 2, 2); }
-  for (const s of ships) { if (!s.alive) continue; const z = s.cls === 0 ? 9 : s.cls === 3 ? 3.5 : 5; c.fillStyle = TEAM[s.team].css; c.fillRect((s.px - b[0]) * k + 200 - z / 2, (s.pz - b[2]) * k + 200 - z / 2, z, z); }
-  const cx = clamp((cam.px - b[0]) * k + 200, 8, 392), cy = clamp((cam.pz - b[2]) * k + 200, 8, 392), a = Math.atan2(cam.f[2], cam.f[0]);
-  c.save(); c.translate(cx, cy); c.rotate(a); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(11, 0); c.lineTo(-7, 6); c.lineTo(-7, -6); c.closePath(); c.fill();
-  c.strokeStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(60, -34); c.moveTo(0, 0); c.lineTo(60, 34); c.stroke(); c.restore();
-  c.fillStyle = 'rgba(200,220,255,.7)'; c.font = '20px sans-serif'; c.fillText('雷達（俯視）', 8, 24);
+// 雷達（俯視）：c＝畫布、W＝邊長（HUD 400、控制台 360）、bg＝底色（空字串＝透明）
+function drawMap(c = mapCtx, W = 400, bg = '') {
+  const b = battleCenter(), d = Math.hypot(fleets[0].cx - fleets[1].cx, fleets[0].cz - fleets[1].cz), ext = Math.max(1700, d * .6 + 1100), k = W / 2 / ext, o = W / 2, q = W / 400;
+  const X = p => (p.px - b[0]) * k + o, Y = p => (p.pz - b[2]) * k + o;
+  if (bg) { c.fillStyle = bg; c.fillRect(0, 0, W, W); } else c.clearRect(0, 0, W, W);
+  c.strokeStyle = 'rgba(120,170,255,.18)'; c.lineWidth = q;
+  for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(i * W / 4, 0); c.lineTo(i * W / 4, W); c.moveTo(0, i * W / 4); c.lineTo(W, i * W / 4); c.stroke(); }
+  for (const z of zones) { if (z.type !== 'ion') continue; c.strokeStyle = 'rgba(190,140,255,.7)'; c.fillStyle = 'rgba(150,90,230,.16)'; c.beginPath(); c.arc(X(z), Y(z), z.R * k, 0, TAU); c.fill(); c.stroke(); }   // 離子雲
+  c.fillStyle = 'rgba(255,70,50,.8)'; for (const m of mines) c.fillRect(X(m) - q, Y(m) - q, 2 * q, 2 * q);                                                         // 雷區
+  c.fillStyle = 'rgba(170,165,155,.55)'; for (const ob of obstBig) { const z = Math.max(2.5 * q, ob.radius * k * 2); c.fillRect(X(ob) - z / 2, Y(ob) - z / 2, z, z); }   // 大型障礙物
+  for (const f of fighters) { c.fillStyle = f.team ? 'rgba(120,220,255,.6)' : 'rgba(255,170,130,.6)'; c.fillRect(X(f) - q, Y(f) - q, 2 * q, 2 * q); }
+  for (const s of ships) { if (!s.alive) continue; const z = (s.cls === 0 ? 9 : s.cls === 3 ? 3.5 : 5) * q; c.fillStyle = TEAM[s.team].css; c.fillRect(X(s) - z / 2, Y(s) - z / 2, z, z); }
+  if (cam.mode === 'bridge' && cam.target) {                         // 艦橋：圈出自艦（白）與注視中的戰艦（黃）
+    c.lineWidth = 2 * q; for (const [t, col] of [[cam.target, '#fff'], [cam.gaze, '#ffd25a']]) if (t && t.alive) { c.strokeStyle = col; c.beginPath(); c.arc(X(t), Y(t), 11 * q, 0, TAU); c.stroke(); }
+  }
+  const cx = clamp((cam.px - b[0]) * k + o, 8 * q, W - 8 * q), cy = clamp((cam.pz - b[2]) * k + o, 8 * q, W - 8 * q), a = Math.atan2(cam.f[2], cam.f[0]);
+  c.save(); c.translate(cx, cy); c.rotate(a); c.scale(q, q); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(11, 0); c.lineTo(-7, 6); c.lineTo(-7, -6); c.closePath(); c.fill();
+  c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(60, -34); c.moveTo(0, 0); c.lineTo(60, 34); c.stroke(); c.restore();
+  c.fillStyle = 'rgba(200,220,255,.7)'; c.font = `${20 * q}px ${CFONT}`; c.fillText('雷達（俯視）', 8 * q, 24 * q);
+}
+function battleStatus() {
+  const d = Math.hypot(fleets[0].cx - fleets[1].cx, fleets[0].cy - fleets[1].cy, fleets[0].cz - fleets[1].cz);
+  if (battle.over) { const left = Math.max(0, 45 - (performance.now() - battle.overReal) / 1000); return `戰鬥結束・${left.toFixed(0)} 秒後重新開戰`; }
+  if (opt.paused) return '暫停中';
+  return (d > 2300 ? '兩軍接近中' : d > 900 ? '砲戰中' : '近距離混戰') + `・距離 ${(d / 100).toFixed(1)} 千公里`;
+}
+
+// ---- 艦橋控制台螢幕（艦橋模式）：左＝本艦狀態、中＝雷達、右＝航行／觀測 ----
+// 以 2D canvas 畫成一張圖集，每 0.1 秒上傳成貼圖，貼在控制台上三面面向艦長的螢幕：螢幕是世界座標中的立體物件，跟著戰艦移動、轉頭時留在原位、
+// 立體模式深度正確；排列依畫面長寬比收放（寬螢幕、平板直放、立體半邊）。螢幕不在視野內（望遠、轉頭）時，HUD 的追蹤面板與雷達自動回來
+const CFONT = getComputedStyle(document.body).fontFamily, CON_W = 1536, CON_H = 360;
+const CON = { cv: document.createElement('canvas'), on: false, vis: false, cls: false, help: false, band: [0, 1], t: 0, q: [], btns: [], data: new Float32Array(36 * 11) };
+CON.cv.width = CON_W; CON.cv.height = CON_H; CON.cx = CON.cv.getContext('2d');
+CON.R = [[0, 576], [584, 576], [1168, 360]];                          // 圖集區塊 [x, 寬]：本艦、航行、雷達（區塊間留 8px，避免縮圖層互相滲色）
+CON.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, CON.tex);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+CON.vao = gl.createVertexArray(); gl.bindVertexArray(CON.vao); CON.vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, CON.vb); gl.bufferData(gl.ARRAY_BUFFER, CON.data.byteLength, gl.DYNAMIC_DRAW);
+for (const [l, n, o] of [[0, 3, 0], [1, 2, 12], [2, 4, 20], [3, 2, 36]]) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 44, o); }
+gl.bindVertexArray(null);
+// 三面螢幕的幾何：以眼睛為原點、L＝100 的艦體座標（x＝畫面右、y＝上、z＝艦艏）；螢幕面向眼睛、距眼睛 2.05（在窗台前方），
+// pc＝整排中心的水平角、h＝螢幕高的視角、be＝螢幕中心在視線下方的角度；左＝本艦（寬 1.6h）、中＝雷達（h×h）、右＝航行
+function conGeo(pc, h, be) {
+  const ws = 1.6 * h, x0 = h / 2 + 1.6 * DEG + ws / 2, cb = Math.cos(be), sb = Math.sin(be), D = 2.05, hh = D * Math.tan(h / 2);
+  return [[pc - x0, ws, 0], [pc, h, 2], [pc + x0, ws, 1]].map(([ph, w, ri]) => {
+    const cf = Math.cos(ph), sf = Math.sin(ph);
+    return { d: [sf * cb, -sb, cf * cb], t: [cf, 0, -sf], s: [sf * sb, cb, cf * sb], D, hw: D * Math.tan(w / 2), hh, ri };
+  });
+}
+// 預設視線（正前方、視野 55°）下三面螢幕四角在畫面上的範圍（NDC：[左, 右, 下, 上]）；廣角透視下外側的角會比中心更低、更外
+function conBox(G, tH, tV) {
+  const B = [9, -9, 9, -9];
+  for (const q of G) for (const a of [-1, 1]) for (const b of [-1, 1]) {
+    const P = [0, 1, 2].map(i => q.d[i] * q.D + q.t[i] * q.hw * a + q.s[i] * q.hh * b), x = P[0] / (P[2] * tH), y = P[1] / (P[2] * tV);
+    B[0] = Math.min(B[0], x); B[1] = Math.max(B[1], x); B[2] = Math.min(B[2], y); B[3] = Math.max(B[3], y);
+  }
+  return B;
+}
+// 在畫面範圍 [xl,xr]×[yb,yt]（NDC）裡放進最大的一排螢幕（高最多 13°、水平置中、貼齊下緣），二分搜尋螢幕大小
+function conFit(xl, xr, yb, yt, tH, tV) {
+  let lo = 0, hi = 13 * DEG, best = null;
+  for (let it = 0; it < 12; it++) {
+    const h = (lo + hi) / 2; let pc = Math.atan((xl + xr) / 2 * tH), be = 18 * DEG, B;
+    for (let k = 0; k < 5; k++) { B = conBox(conGeo(pc, h, be), tH, tV); pc += Math.atan((xl + xr) / 2 * tH) - Math.atan((B[0] + B[1]) / 2 * tH); be += Math.atan(-yb * tV) - Math.atan(-B[2] * tV); }
+    if (B[0] >= xl - 1e-3 && B[1] <= xr + 1e-3 && B[3] <= yt) { lo = h; best = { pc, h, be }; } else hi = h;
+  }
+  return best;
+}
+// 排列（長寬比或觸控按鈕改變時才重算）：①左右讓開觸控按鈕、下緣在畫面底部之上 ②全寬、整排抬高到按鈕上方；取螢幕較大者（②須大一成以上）。
+// 全寬上限約 ±30°；上緣不高於視線下方 8°（不擋住正前方）
+function conArrange(asp) {
+  const bd = opt.stereo ? [0, 1, 1] : CON.band, key = asp.toFixed(4) + '|' + bd.map(v => v.toFixed(3)).join(',');
+  if (CON.key === key) return CON.fit;
+  const tV = Math.tan(BASE_FOV / 2), tH = tV * asp, xA = Math.min(.95, Math.tan(30 * DEG) / tH), yt = -Math.tan(8 * DEG) / tV;
+  const f1 = conFit(Math.max(-xA, 2 * bd[0] - 1), Math.min(xA, 2 * bd[1] - 1), -.96, yt, tH, tV), f2 = bd[2] < 1 ? conFit(-xA, xA, 1 - 2 * bd[2], yt, tH, tV) : null;
+  CON.key = key; CON.fit = f2 && (!f1 || f2.h > f1.h * 1.1) ? f2 : f1 || f2 || { pc: 0, h: 2 * DEG, be: 18 * DEG };
+  return CON.fit;
+}
+// 每幀（繪製前）：把三面螢幕與立柱轉成世界座標，並判斷螢幕是否在目前的視野內（決定 HUD 的追蹤面板與雷達要不要收起）
+function conLayout(asp) {
+  const T = cam.target; CON.on = cam.mode === 'bridge' && !!T && T.alive; if (!CON.on) { CON.vis = false; return; }
+  const k = T.S.L / 100, E = bridgeEye(T), f0 = [T.fx, T.fy, T.fz], r0 = [-T.rx, -T.ry, -T.rz], u0 = [T.ux, T.uy, T.uz], W = v => [0, 1, 2].map(i => r0[i] * v[0] + u0[i] * v[1] + f0[i] * v[2]);
+  const F = conArrange(asp), tn = Math.tan(cam.fov / 2), d = CON.data, sw = .05 * k;
+  let o = 0, vis = true; CON.q.length = 0;
+  const quad = (P, t, sv, hw, h0, h1, rect, bz) => { for (const [a, b] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) { const y = h0 + (h1 - h0) * b; d.set([P[0] + t[0] * hw * a + sv[0] * y, P[1] + t[1] * hw * a + sv[1] * y, P[2] + t[2] * hw * a + sv[2] * y, (a + 1) / 2, b, ...rect, ...bz], o); o += 11; } };
+  for (const g of conGeo(F.pc, F.h, F.be)) {
+    const dv = W(g.d), t = W(g.t), sv = W(g.s), D = g.D * k, hw = g.hw * k, hh = g.hh * k, C = E.map((v, i) => v + dv[i] * D), R = CON.R[g.ri], bz = [.035 * hh / hw, .035];
+    CON.q.push({ C, t, s: sv, hw, hh, ri: g.ri, bz });
+    quad(C, t, sv, hw, -hh, hh, [R[0] / CON_W, 0, (R[0] + R[1]) / CON_W, 1], bz);
+    const lift = 1.24 * k + (g.d[1] * D - g.s[1] * hh);              // 立柱：從螢幕下緣（略在後方）垂直往下接到控制台台面（眼睛下方 1.24）
+    quad(C.map((v, i) => v - sv[i] * hh + dv[i] * .02 * k), t, u0, sw, -lift - .01 * k, .02 * k, [0, 0, 0, 0], [-1, -1]);
+    for (const b of [0, -.6]) {                                        // 中心與下緣附近都要在畫面裡才算看得到
+      const px = C[0] + sv[0] * hh * b - cam.px, py = C[1] + sv[1] * hh * b - cam.py, pz = C[2] + sv[2] * hh * b - cam.pz, z = px * cam.f[0] + py * cam.f[1] + pz * cam.f[2];
+      if (z <= 0 || Math.abs((px * cam.r[0] + py * cam.r[1] + pz * cam.r[2]) / (z * tn * asp)) > .97 || Math.abs((px * cam.u[0] + py * cam.u[1] + pz * cam.u[2]) / (z * tn)) > .97) vis = false;
+    }
+  }
+  CON.vis = vis && F.h >= 6 * DEG;                                    // 太小（平板直放又在操作中）時資訊仍由 HUD 顯示
+}
+function conDraw3D(VP) {
+  const p = PG.con; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, VP); gl.uniform1f(p.u.uGain, 1.6);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, CON.tex); gl.uniform1i(p.u.uTex, 0);
+  gl.bindVertexArray(CON.vao); gl.bindBuffer(gl.ARRAY_BUFFER, CON.vb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, CON.data); gl.drawArrays(gl.TRIANGLES, 0, 36);
+}
+// 畫面內容（每 0.1 秒）：畫進圖集後上傳
+function conPaint() {
+  const T = cam.target; if (!T) return;
+  const c = CON.cx, TC = TEAM[T.team].css, F = (sz, w) => `${w || 500} ${sz}px ${CFONT}`, B = [];
+  const txt = (s, x, y, sz, col, al, w) => { c.font = F(sz, w); c.fillStyle = col || '#cfe4ff'; c.textAlign = al || 'left'; c.fillText(s, x, y); };
+  const bar = (x, y, w, h, v, col) => { c.fillStyle = 'rgba(120,170,255,.14)'; c.fillRect(x, y, w, h); c.fillStyle = col; c.fillRect(x, y, w * clamp(v, 0, 1), h); c.strokeStyle = 'rgba(160,200,255,.35)'; c.lineWidth = 1; c.strokeRect(x + .5, y + .5, w - 1, h - 1); };
+  const hpCol = v => v > .5 ? '#5fe08a' : v > .25 ? '#ffd25a' : '#ff5a4a';
+  const panel = (X, W, title, sub, col) => {
+    const gr = c.createLinearGradient(0, 0, 0, CON_H); gr.addColorStop(0, '#071423'); gr.addColorStop(1, '#030912'); c.fillStyle = gr; c.fillRect(X, 0, W, CON_H);
+    c.fillStyle = 'rgba(120,170,255,.10)'; c.fillRect(X, 0, W, 46); c.fillStyle = col; c.fillRect(X, 44, W, 2);
+    txt(title, X + 16, 32, 22, 'rgba(200,220,255,.75)', 'left', 600); if (sub) txt(sub, X + W - 16, 32, 24, col, 'right', 600);
+  };
+  const btn = (X, x, y, w, h, label, act, on) => {
+    c.fillStyle = on ? 'rgba(255,200,90,.26)' : 'rgba(40,80,140,.45)'; c.fillRect(X + x, y, w, h); c.strokeStyle = on ? '#ffd98a' : 'rgba(160,200,255,.6)'; c.lineWidth = 2; c.strokeRect(X + x + 1, y + 1, w - 2, h - 2);
+    txt(label, X + x + w / 2, y + h / 2 + 9, 25, on ? '#ffe9b0' : '#e6f0ff', 'center', 600); B.push({ x: X + x, y, w, h, act });
+  };
+  // 左：本艦
+  let X = CON.R[0][0], W = CON.R[0][1]; const mc = ctl.ship === T;
+  panel(X, W, '本艦', `${TEAM[T.team].short} ${T.S.zh}「${T.name}」`, TC);
+  const hp = T.hull / T.hullMax, sp = T.shield / T.shieldMax;
+  txt('船體', X + 18, 84, 23); bar(X + 86, 66, 370, 22, hp, hpCol(hp)); txt((100 * hp).toFixed(0) + '%', X + W - 18, 84, 23, '#fff', 'right');
+  txt('護盾', X + 18, 122, 23); bar(X + 86, 104, 370, 22, sp, '#6cc4ff'); txt((100 * sp).toFixed(0) + '%', X + W - 18, 122, 23, '#fff', 'right');
+  txt(`速度 ${Math.hypot(T.vx, T.vy, T.vz).toFixed(0)}　擊沉 ${T.kills}`, X + 18, 162, 23); if (T.ion) txt('離子雲內', X + W - 18, 162, 23, '#c9a0ff', 'right');
+  txt(T.target ? `目標　${T.target.S.zh}「${T.target.name}」　${(T.tdist / 100).toFixed(1)}` : '目標　無', X + 18, 200, 23, T.target ? TEAM[T.target.team].css : '#8fa6c4');
+  const sn = T.hv ? (T.team ? '聚能光矛' : '艦首巨砲') : T.S.mis ? '飛彈' : '', sc = T.hv ? (T.hvPh ? '發射中' : T.hvCd > 0 ? `${T.hvCd.toFixed(0)} 秒` : '就緒') : T.S.mis ? (T.misLeft > 0 ? '發射中' : T.misCd > 0 ? `${T.misCd.toFixed(0)} 秒` : '就緒') : '';
+  const ms = T.salvoLeft > 0 ? '射擊中' : T.mainCd > 0 ? '裝填' : '就緒';
+  txt((T.S.main ? `主炮 ${ms}` : '主炮 無') + (sn ? `　${sn} ${sc}` : ''), X + 18, 238, 23, '#ffe0a8');
+  const kh = !mc ? '指揮：電腦' : pad.on ? '左搖桿 轉向　RT/LT 推進　A 主炮　B 特殊' : touch.on && touch.ctrls ? '搖桿 轉向　▲ 推進　▼ 逆噴　右下按鈕 開火' : 'W/S 推進　A/D 轉向　Q/E 俯仰　空白鍵 主炮　F 特殊';
+  txt(kh, X + 18, 274, mc ? 19 : 21, mc ? '#ffd98a' : '#8fa6c4');
+  btn(X, 16, 294, 262, 52, mc ? '交還電腦' : '親自操作', mc ? 'follow' : 'ctl', mc); btn(X, 298, 294, 262, 52, '離開艦橋', 'bridge', false);
+  // 右：航行・觀測
+  X = CON.R[1][0]; W = CON.R[1][1];
+  panel(X, W, '航行・觀測', fmtT(simTime), '#cfe4ff');
+  const hd = ((Math.atan2(T.fx, T.fz) / DEG) % 360 + 360) % 360, pt = Math.asin(clamp(T.fy, -1, 1)) / DEG, zm = BASE_FOV / cam.bfov;
+  const by = Math.round(cam.byaw / DEG), bp = Math.round(cam.bpitch / DEG), lk = (by ? (by > 0 ? '右' : '左') + Math.abs(by) + '°' : '') + (bp ? (bp > 0 ? '上' : '下') + Math.abs(bp) + '°' : '');
+  txt(`航向 ${hd.toFixed(0).padStart(3, '0')}°　俯仰 ${pt >= 0 ? '+' : ''}${pt.toFixed(0)}°`, X + 18, 86, 26, '#fff', 'left', 600);
+  txt(`視線 ${lk || '正前方'}　望遠 ×${zm.toFixed(1)}`, X + 18, 122, 23);
+  const G = cam.gaze && cam.gaze.alive ? cam.gaze : T.target;
+  if (G) {
+    const gh = G.hull / G.hullMax, gs = G.shield / G.shieldMax, gd = Math.hypot(G.px - T.px, G.py - T.py, G.pz - T.pz);
+    txt(`${G === cam.gaze ? '注視' : '目標'}　${TEAM[G.team].short} ${G.S.zh}「${G.name}」`, X + 18, 162, 23, TEAM[G.team].css, 'left', 600);
+    txt('船體', X + 18, 196, 20); bar(X + 70, 181, 170, 18, gh, hpCol(gh)); txt('護盾', X + 260, 196, 20); bar(X + 312, 181, 170, 18, gs, '#6cc4ff'); txt(`${gd > 1e4 ? '' : (gd / 100).toFixed(1)}`, X + W - 18, 196, 20, '#fff', 'right');
+  } else txt('目標　無（點選戰艦即可注視）', X + 18, 162, 22, '#8fa6c4');
+  for (let t = 0; t < 2; t++) {
+    const Fl = fleets[t], y = 236 + t * 36;
+    txt(TEAM[t].short, X + 18, y + 18, 21, TEAM[t].css, 'left', 600); bar(X + 76, y + 2, 360, 20, Fl.strength / Fl.str0, TEAM[t].css); txt(`${Fl.alive.length}/${Fl.total}`, X + W - 18, y + 18, 21, '#fff', 'right');
+  }
+  txt(battleStatus(), X + 18, 340, 21, '#8fa6c4');
+  // 中：雷達
+  X = CON.R[2][0]; W = CON.R[2][1];
+  c.save(); c.translate(X, 0); drawMap(c, W, '#030a14'); c.strokeStyle = 'rgba(120,170,255,.45)'; c.lineWidth = 2; c.strokeRect(1, 1, W - 2, W - 2); c.restore();
+  c.textAlign = 'left'; CON.btns = B;
+  gl.bindTexture(gl.TEXTURE_2D, CON.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, CON.cv); gl.generateMipmap(gl.TEXTURE_2D);
+}
+// 點擊控制台螢幕：null＝沒點到螢幕；{act}＝點到螢幕（act 為按鈕動作，沒點到按鈕則為 null）
+function conHit(mx, my) {
+  if (!CON.on || !CON.q.length) return null;
+  const [X, Y, eo] = scrRay(mx, my), f = cam.f, r = cam.r, u = cam.u, o = [cam.px + r[0] * eo, cam.py + r[1] * eo, cam.pz + r[2] * eo], dv = [0, 1, 2].map(i => f[i] + r[i] * X + u[i] * Y);
+  for (const q of CON.q) {
+    const t = q.t, s = q.s, n = [t[1] * s[2] - t[2] * s[1], t[2] * s[0] - t[0] * s[2], t[0] * s[1] - t[1] * s[0]], dn = dv[0] * n[0] + dv[1] * n[1] + dv[2] * n[2]; if (Math.abs(dn) < 1e-9) continue;
+    const tt = ((q.C[0] - o[0]) * n[0] + (q.C[1] - o[1]) * n[1] + (q.C[2] - o[2]) * n[2]) / dn; if (tt <= 0) continue;
+    const P = [0, 1, 2].map(i => o[i] + dv[i] * tt - q.C[i]), a = (P[0] * t[0] + P[1] * t[1] + P[2] * t[2]) / q.hw, b = (P[0] * s[0] + P[1] * s[1] + P[2] * s[2]) / q.hh;
+    if (Math.abs(a) > 1 || Math.abs(b) > 1) continue;
+    const sx = ((a + 1) / 2 - q.bz[0]) / (1 - 2 * q.bz[0]), sy = ((b + 1) / 2 - q.bz[1]) / (1 - 2 * q.bz[1]), R = CON.R[q.ri], cx = R[0] + sx * R[1], cy = (1 - sy) * CON_H;
+    for (const B of CON.btns) if (cx >= B.x && cx <= B.x + B.w && cy >= B.y && cy <= B.y + B.h) return { act: B.act };
+    return { act: null };
+  }
+  return null;
 }
 
 // ============================ 8. 主迴圈 ============================
@@ -2918,7 +3442,9 @@ function frame(now) {
   camUpdate(rdt);
   stereoFocus(rdt);
   audioFrame(now, rdt);
+  if (cam.mode === 'bridge' && cam.target) { CON.t -= rdt; if (CON.t <= 0) { CON.t = .1; conPaint(); } }
   render(now);
+  if ((CON.on && CON.vis) !== CON.cls) { CON.cls = CON.on && CON.vis; $('hud').classList.toggle('brc', CON.cls); }
   const t2 = performance.now(); stat.simMs += (t1 - t0 - stat.simMs) * .05; stat.renMs += (t2 - t1 - stat.renMs) * .05;
   hudT -= rdt; if (hudT <= 0) { hudT = .2; hudUpdate(); }
   if (opt.stereo) { mirT -= rdt; if (mirT <= 0) { mirT = .1; hudMirror(); } hudFade(); }
@@ -2939,7 +3465,8 @@ window.__sw = {
   ff(sec) { audio.skip = true; const n = Math.ceil(sec * 30); for (let i = 0; i < n && !battle.over; i++) simStep(1 / 30); audio.skip = false; return this.state; },
   run(seed, maxT) { audio.skip = true; initBattle(seed); const t0 = performance.now(); while (!battle.over && simTime < (maxT || 1200)) simStep(1 / 30); audio.skip = false; const s = this.state; s.ms = performance.now() - t0; return s; },
   audio, SFX, aNoiseBuf, simStats, hullTex, GUN_SND, playSfx,
-  newBattle, cam, opt, follow, cinPick, stereo, setStereo, pad, padPoll, inp, touch, touchAct, pickShip, pickCenter, render, hudLayout, get fleets() { return fleets; }, get ships() { return ships; }, get fightersArr() { return fighters; }, meshInfo: () => MESH.all.map(g => g.nv / 3),
+  get LT() { return LT; }, LSEL, HIT, hullHit, meshRay, breakShip, fxExplosion, flashL, MESH: () => MESH,
+  newBattle, cam, opt, follow, cinPick, stereo, setStereo, pad, padPoll, inp, touch, touchAct, toggleBridge, enterBridge, bridgeEye, killShip, CON, conHit, conPaint, pickShip, pickCenter, render, hudLayout, get fleets() { return fleets; }, get ships() { return ships; }, get fightersArr() { return fighters; }, meshInfo: () => MESH.all.map(g => g.nv / 3),
 };
 try { resize(); newBattle(); try { if (localStorage.getItem('starwar.text') === '0') setText(false); } catch (_) { } loadStereo(); touchInit(); requestAnimationFrame(frame); } catch (e) { const el = $('err'); el.style.display = 'flex'; el.textContent = '初始化失敗：' + e.message; throw e; }
 </script>
